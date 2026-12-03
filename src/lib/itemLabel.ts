@@ -1,11 +1,16 @@
 /**
  * Shared item-label deep link format for admin print + mobile scan.
  * Keep in sync with Pahincho mobile: app/helpers/itemLabelLink.ts
+ * and app/services/itemLabelRouter.ts (Supabase UUID or legacy Firebase id).
  *
  * Prefer HTTPS App Links so camera scans open the app directly
  * (custom pahincho:// schemes often show Android's "Open with" chooser).
  *
  *   https://www.pahincho.com/q/{itemId}
+ *
+ * Admin prints the current listing id (Supabase UUID when ADMIN_DATA_BACKEND
+ * is supabase). QR generation itself is URL-only and unchanged by the data
+ * backend; mobile resolves the code via Supabase then Firestore.
  */
 export const ITEM_LABEL_HTTPS_ORIGIN = "https://www.pahincho.com";
 export const ITEM_LABEL_PATH_PREFIX = "q";

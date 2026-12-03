@@ -1,46 +1,35 @@
 # Pahincho Admin
 
-Internal admin dashboard: signups, items posted, and open claims (disputed/escalated
-penalties & requests). Reads Firestore in the **pahincho-1a4d6** project (the same
-backend the React Native app uses) via the Firebase Admin SDK — it does not touch the
-RN app's code or its Firestore security rules.
+Internal admin dashboard: signups, items posted, transactions, wishlist, and open
+claims. Served at `https://www.pahincho.com/admin` (Firebase Hosting rewrite → Cloud Run
+in **pahincho-web**).
 
-`www.pahincho.com` resolves to `pahincho-web.web.app` — it's a Firebase Hosting site
-in the **pahincho-web** GCP/Firebase project (a different project from
-`pahincho-1a4d6`, used only for a `feedback` form). This app is served at
-`https://www.pahincho.com/admin` via a Firebase Hosting rewrite in
-`pahincho-web/firebase.json` that forwards `/admin/**` to this app running as a
-**Cloud Run** service in the `pahincho-web` project — while still reading data from
-`pahincho-1a4d6` via the Admin SDK. Deploys and releases independently of both the
-marketing site and the RN app.
+**Phase 1–2 (current):** list/detail reads and mutations (points adjust, wishlist
+delete, admin claims + comments) use **Supabase** (service role). Login still
+uses Firebase Google + `ADMIN_EMAILS` session cookies. Set
+`ADMIN_DATA_BACKEND=firebase` only as an escape hatch. Users list excludes
+anonymous guest profiles (empty email) — those stay under Guests via Firebase
+Auth until `guest_sessions` is wired. App disputes (penalties / disputed
+requests & transactions) also read from Supabase.
 
 ## 1. Local setup
 
-1. Firebase Console → `pahincho-1a4d6` → Project settings → Service accounts →
-   **Generate new private key**. Don't reuse `Pahincho1/serviceAccount.json` — this app
-   gets its own key so it can be rotated/revoked independently.
-2. Firebase Console → Authentication → Sign-in method → enable **Google**.
-3. Firebase Console → Authentication → Settings → Authorized domains → add
-   `localhost` (already there by default) and, after deploying, `www.pahincho.com`
-   and the Cloud Run `*.run.app` URL.
-4. Copy `.env.example` to `.env.local` and fill in:
-   - `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` from the downloaded service
-     account JSON.
-   - `ADMIN_EMAILS`: comma-separated allowlist of Google accounts allowed to sign in.
-5. `npm install && npm run dev`, then visit `http://localhost:3000/admin` (the app is
-   configured with `basePath: "/admin"` so it matches production routing exactly).
+1. Copy `.env.example` to `.env.local` and fill in:
+   - `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (same project as the RN app).
+   - `ADMIN_DATA_BACKEND=supabase` (default).
+   - Firebase Admin credentials (`FIREBASE_*`) for Google sign-in / guests.
+   - `ADMIN_EMAILS`: comma-separated allowlist.
+2. Firebase Console → Authentication → Google enabled; authorize `localhost` and
+   `www.pahincho.com`.
+3. `npm install && npm run dev`, then visit `http://localhost:3000/admin`.
 
-## 2. How auth works
+## 2. How auth + data work
 
 - Client signs in with Google via the Firebase client SDK (`/login`).
-- The ID token is exchanged server-side for an httpOnly session cookie
-  (`/api/auth/session`), after checking the email against `ADMIN_EMAILS`.
-- Every dashboard route calls `requireAdmin()` (`src/lib/auth.ts`) which verifies the
-  session cookie and redirects to `/login` if missing/invalid/not allowlisted.
-- All Firestore reads happen server-side with the Admin SDK (`src/lib/firebaseAdmin.ts`),
-  bypassing Firestore rules/App Check by design — access control is entirely the
-  `ADMIN_EMAILS` allowlist, so keep it tight and rotate the service account key if it
-  ever leaks.
+- ID token → httpOnly session cookie (`/api/auth/session`) after `ADMIN_EMAILS` check.
+- Dashboard routes call `requireAdmin()` (`src/lib/auth.ts`).
+- Reads go through `src/lib/queries.ts` → `supabaseQueries.ts` (service role), not the
+  browser. Never expose the service role key client-side.
 
 ## 3. Deploy to Cloud Run (in the pahincho-web GCP project)
 
