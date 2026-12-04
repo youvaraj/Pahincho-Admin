@@ -28,7 +28,7 @@ export default async function ClaimsPage({
   const [claims, disputes] = await Promise.all([listAdminClaims(filter), getClaims()]);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="mb-1 text-lg font-semibold text-ink-primary">Claims</h1>

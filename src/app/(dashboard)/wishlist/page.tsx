@@ -45,7 +45,7 @@ export default async function WishlistPage({
   const cursors = cursorsParam ? cursorsParam.split(",").filter(Boolean) : [];
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <p className="mb-6 text-sm text-ink-secondary">
         What neighbors are looking for — newest first. Click a user to open their profile.
       </p>

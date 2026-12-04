@@ -128,7 +128,7 @@ export default async function UsersPage({
   const cursors = cursorsParam ? cursorsParam.split(",").filter(Boolean) : [];
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <div className="mb-6">
         <SearchInput initialValue={q} placeholder="Search by name or email…" />
       </div>

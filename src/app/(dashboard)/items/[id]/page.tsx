@@ -27,7 +27,7 @@ export default async function ItemDetailPage({ params }: { params: Promise<{ id:
   const located = await enrichTransactionsWithLocations(transactions);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <Link href="/items" className="text-sm text-ink-secondary hover:text-ink-primary">
         ← Items
       </Link>

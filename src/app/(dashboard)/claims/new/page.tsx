@@ -24,7 +24,7 @@ export default async function NewClaimPage({
     : undefined;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <Link
         href={user ? `/users/${user.userId}` : "/claims"}
         className="mb-4 inline-block text-sm text-accent hover:underline"

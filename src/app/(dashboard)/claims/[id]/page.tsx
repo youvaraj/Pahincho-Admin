@@ -22,7 +22,7 @@ export default async function ClaimDetailPage({
   const boundUpdate = updateClaimAction.bind(null, id);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <Link href="/claims" className="mb-4 inline-block text-sm text-accent hover:underline">
         ← Claims
       </Link>

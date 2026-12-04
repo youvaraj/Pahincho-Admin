@@ -23,7 +23,7 @@ export default async function GuestsPage() {
   const withLocation = guests.filter((guest) => guest.city || guest.state || guest.country).length;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <h1 className="mb-1 text-lg font-semibold text-ink-primary">
         Guest users <span className="text-ink-muted">({guests.length.toLocaleString()})</span>
       </h1>

@@ -18,7 +18,7 @@ export default async function ItemLabelPage({
   const ownerFirstName = owner?.firstName?.trim() || null;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <div className="no-print">
         <Link
           href={`/items/${item.itemId}`}

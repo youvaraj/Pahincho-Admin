@@ -5,7 +5,7 @@ export default async function OverviewPage() {
   const kpis = await getKpis();
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <h1 className="mb-6 text-lg font-semibold text-ink-primary">Overview</h1>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatTile label="Total users" value={kpis.totalUsers} />

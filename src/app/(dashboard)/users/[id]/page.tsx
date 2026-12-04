@@ -155,7 +155,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
   const place = formatUserPlace(user);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <Link href="/users" className="text-sm text-ink-secondary hover:text-ink-primary">
         ← Users
       </Link>

@@ -150,7 +150,7 @@ export default async function ItemsPage({
   const cursors = cursorsParam ? cursorsParam.split(",").filter(Boolean) : [];
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <h1 className="mb-4 text-lg font-semibold text-ink-primary">Items</h1>
       <div className="mb-3">
         <ItemsFilters q={q} status={status} dropoff={dropoff} />
