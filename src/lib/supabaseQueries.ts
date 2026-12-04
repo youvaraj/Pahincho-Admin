@@ -228,6 +228,7 @@ export type UserRow = {
   points: number;
   rating: number;
   createdAt: string | null;
+  lastSignInAt: string | null;
   city: string | null;
   state: string | null;
   zipCode: string | null;
@@ -261,6 +262,7 @@ function mapProfile(row: Record<string, unknown>): UserRow {
         ? row.rating_avg
         : Number(row.rating_avg) || 0,
     createdAt: iso(row.created_at),
+    lastSignInAt: null,
     city:
       readTrimmedString(location.city) ?? readTrimmedString(address.city),
     state:
@@ -270,6 +272,26 @@ function mapProfile(row: Record<string, unknown>): UserRow {
       readTrimmedString(address.zip) ??
       readTrimmedString(address.zipCode),
   };
+}
+
+async function attachLastSignIn(rows: UserRow[]): Promise<UserRow[]> {
+  if (rows.length === 0) return rows;
+  const sb = getSupabaseAdmin();
+  const lastById = new Map<string, string | null>();
+  await Promise.all(
+    rows.map(async (row) => {
+      const { data, error } = await sb.auth.admin.getUserById(row.userId);
+      if (error || !data.user) {
+        lastById.set(row.userId, null);
+        return;
+      }
+      lastById.set(row.userId, iso(data.user.last_sign_in_at));
+    }),
+  );
+  return rows.map((row) => ({
+    ...row,
+    lastSignInAt: lastById.get(row.userId) ?? null,
+  }));
 }
 
 export async function getUsersCount(): Promise<number> {
@@ -286,7 +308,9 @@ export async function searchUsers(term: string): Promise<UserRow[]> {
       .order("created_at", { ascending: false })
       .limit(25);
     if (error) throw new Error(error.message);
-    return (data ?? []).map((r) => mapProfile(r as Record<string, unknown>));
+    return attachLastSignIn(
+      (data ?? []).map((r) => mapProfile(r as Record<string, unknown>)),
+    );
   }
 
   const pattern = `%${trimmed}%`;
@@ -314,7 +338,7 @@ export async function searchUsers(term: string): Promise<UserRow[]> {
   }
   // Direct ID lookup may hit a guest profile; omit empty accounts from Users.
   if (byId && byId.email.trim()) byIdMap.set(byId.userId, byId);
-  return Array.from(byIdMap.values()).slice(0, 25);
+  return attachLastSignIn(Array.from(byIdMap.values()).slice(0, 25));
 }
 
 export async function getUserById(userId: string): Promise<UserRow | null> {
@@ -324,7 +348,12 @@ export async function getUserById(userId: string): Promise<UserRow | null> {
     .select("*")
     .eq("id", userId)
     .maybeSingle();
-  if (!e1 && byPk) return mapProfile(byPk as Record<string, unknown>);
+  if (!e1 && byPk) {
+    const [row] = await attachLastSignIn([
+      mapProfile(byPk as Record<string, unknown>),
+    ]);
+    return row ?? null;
+  }
 
   const { data: byLegacy, error: e2 } = await sb
     .from("profiles")
@@ -332,7 +361,11 @@ export async function getUserById(userId: string): Promise<UserRow | null> {
     .eq("legacy_firebase_id", userId)
     .maybeSingle();
   if (e2) throw new Error(e2.message);
-  return byLegacy ? mapProfile(byLegacy as Record<string, unknown>) : null;
+  if (!byLegacy) return null;
+  const [row] = await attachLastSignIn([
+    mapProfile(byLegacy as Record<string, unknown>),
+  ]);
+  return row ?? null;
 }
 
 export async function getUsersPage(
@@ -352,7 +385,9 @@ export async function getUsersPage(
   if (before) q = q.lt("created_at", before);
   const { data, error } = await q;
   if (error) throw new Error(error.message);
-  const rows = (data ?? []).map((r) => mapProfile(r as Record<string, unknown>));
+  const rows = await attachLastSignIn(
+    (data ?? []).map((r) => mapProfile(r as Record<string, unknown>)),
+  );
   const nextCursor =
     rows.length === limitN ? rows[rows.length - 1]?.userId ?? null : null;
   return { rows, nextCursor };

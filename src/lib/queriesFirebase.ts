@@ -431,6 +431,7 @@ export type UserRow = {
   points: number;
   rating: number;
   createdAt: string | null;
+  lastSignInAt: string | null;
   /** From users.location (profile), then users.address (billing). */
   city: string | null;
   state: string | null;
@@ -453,6 +454,7 @@ function toUserRow(doc: QueryDocumentSnapshot<DocumentData>): UserRow {
     points: d.points ?? 0,
     rating: d.rating ?? 0,
     createdAt: toIso(d.createdAt),
+    lastSignInAt: toIso(d.lastSignInAt) ?? toIso(d.lastLoginAt),
     city: place.city,
     state: place.state,
     zipCode: place.zipCode,

@@ -11,7 +11,16 @@ import { Pagination } from "@/components/Pagination";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const HEADERS = ["Name", "Email", "Status", "Listed", "Borrowed", "Unresolved penalty", "Joined"];
+const HEADERS = [
+  "Name",
+  "Email",
+  "Status",
+  "Listed",
+  "Borrowed",
+  "Unresolved penalty",
+  "Joined",
+  "Last login",
+];
 
 function UsersTableBody({ users }: { users: Awaited<ReturnType<typeof searchUsers>> }) {
   return (
@@ -46,6 +55,9 @@ function UsersTableBody({ users }: { users: Awaited<ReturnType<typeof searchUser
               <td className="px-4 py-3">{u.unresolvedPenaltyAmount}</td>
               <td className="px-4 py-3 text-ink-muted">
                 {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
+              </td>
+              <td className="px-4 py-3 text-ink-muted">
+                {u.lastSignInAt ? new Date(u.lastSignInAt).toLocaleString() : "—"}
               </td>
             </tr>
           ))}

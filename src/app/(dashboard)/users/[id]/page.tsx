@@ -172,6 +172,12 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
             />
           </div>
           <p className="text-sm text-ink-secondary">{user.email}</p>
+          <p className="mt-1 text-sm text-ink-muted">
+            Joined {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—"}
+            {" · "}
+            Last login{" "}
+            {user.lastSignInAt ? new Date(user.lastSignInAt).toLocaleString() : "—"}
+          </p>
           {place ? <p className="mt-1 text-sm text-ink-muted">{place}</p> : null}
         </div>
         <div className="flex items-center gap-2">
