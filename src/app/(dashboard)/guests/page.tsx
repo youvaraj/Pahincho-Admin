@@ -28,7 +28,7 @@ export default async function GuestsPage() {
         Guest users <span className="text-ink-muted">({guests.length.toLocaleString()})</span>
       </h1>
       <p className="mb-6 text-sm text-ink-secondary">
-        Anonymous browse sessions. Location and searches appear after the 1.3.5 update, once a guest
+        Anonymous browse sessions from Supabase. Location and searches appear once a guest
         allows location or uses the home search box. {withLocation.toLocaleString()} of {guests.length.toLocaleString()} have a city.
       </p>
       <Card className="overflow-x-auto">

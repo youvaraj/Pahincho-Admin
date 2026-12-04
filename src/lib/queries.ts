@@ -2,7 +2,7 @@
  * Admin data access facade.
  * Default: Supabase service role (ADMIN_DATA_BACKEND=supabase|unset).
  * Escape hatch: ADMIN_DATA_BACKEND=firebase for legacy Firestore reads.
- * Guests stay on Firebase Auth listUsers until guest_sessions is live.
+ * Guests list anonymous Supabase Auth users + guest_sessions.
  */
 import "server-only";
 
@@ -32,9 +32,8 @@ export type {
   PointsTransactionRow,
   WishlistRow,
   WishlistRowWithUser,
+  GuestUserRow,
 } from "./supabaseQueries";
-
-export type { GuestUserRow } from "./queriesFirebase";
 
 export async function getUsersCount() {
   return useSupabaseData()
@@ -211,5 +210,8 @@ export async function enrichWishlistWithUsers(
     : firebase.enrichWishlistWithUsers(...args);
 }
 
-/** Still Firebase Auth anonymous users + guestSessions until Phase 3. */
-export const getGuestUsers = firebase.getGuestUsers;
+export async function getGuestUsers() {
+  return useSupabaseData()
+    ? supabase.getGuestUsers()
+    : firebase.getGuestUsers();
+}

@@ -1154,3 +1154,95 @@ export async function enrichWishlistWithUsers(
     };
   });
 }
+
+// ─── Guests ──────────────────────────────────────────────────────────────────
+
+export type GuestUserRow = {
+  uid: string;
+  createdAt: string | null;
+  lastSignInAt: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  locationUpdatedAt: string | null;
+  recentSearches: string[];
+};
+
+function isAnonymousAuthUser(user: {
+  is_anonymous?: boolean;
+  email?: string;
+  phone?: string;
+  identities?: { provider?: string }[] | null;
+}): boolean {
+  if (user.is_anonymous === true) return true;
+  const identities = user.identities ?? [];
+  const onlyAnon =
+    identities.length === 0 ||
+    identities.every((i) => !i.provider || i.provider === "anonymous");
+  return onlyAnon && !user.email?.trim() && !user.phone?.trim();
+}
+
+/**
+ * Anonymous browse accounts from Supabase Auth, with city/searches from
+ * guest_sessions when the app has written a row.
+ */
+export async function getGuestUsers(): Promise<GuestUserRow[]> {
+  const sb = getSupabaseAdmin();
+  const guests: GuestUserRow[] = [];
+  const perPage = 1000;
+
+  for (let page = 1; page <= 100; page++) {
+    const { data, error } = await sb.auth.admin.listUsers({ page, perPage });
+    if (error) throw new Error(error.message);
+    const batch = data?.users ?? [];
+    for (const user of batch) {
+      if (!isAnonymousAuthUser(user)) continue;
+      guests.push({
+        uid: user.id,
+        createdAt: iso(user.created_at),
+        lastSignInAt: iso(user.last_sign_in_at),
+        city: null,
+        state: null,
+        country: null,
+        locationUpdatedAt: null,
+        recentSearches: [],
+      });
+    }
+    if (batch.length < perPage) break;
+  }
+
+  const byId = new Map(guests.map((guest) => [guest.uid, guest]));
+  const pageSize = 1000;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await sb
+      .from("guest_sessions")
+      .select("user_id, city, state, country, recent_searches, last_seen_at")
+      .range(from, from + pageSize - 1);
+    if (error) throw new Error(error.message);
+    const batch = data ?? [];
+    for (const row of batch) {
+      const rec = asRecord(row);
+      const guest = byId.get(String(rec.user_id ?? ""));
+      if (!guest) continue;
+      guest.city = readTrimmedString(rec.city);
+      guest.state = readTrimmedString(rec.state);
+      guest.country = readTrimmedString(rec.country);
+      guest.locationUpdatedAt = iso(rec.last_seen_at);
+      guest.recentSearches = Array.isArray(rec.recent_searches)
+        ? rec.recent_searches.filter(
+            (item): item is string =>
+              typeof item === "string" && item.trim().length > 0,
+          )
+        : [];
+    }
+    if (batch.length < pageSize) break;
+  }
+
+  guests.sort((a, b) => {
+    const aTime = Date.parse(a.lastSignInAt || a.createdAt || "") || 0;
+    const bTime = Date.parse(b.lastSignInAt || b.createdAt || "") || 0;
+    return bTime - aTime;
+  });
+
+  return guests;
+}

@@ -8,8 +8,8 @@ in **pahincho-web**).
 delete, admin claims + comments) use **Supabase** (service role). Login still
 uses Firebase Google + `ADMIN_EMAILS` session cookies. Set
 `ADMIN_DATA_BACKEND=firebase` only as an escape hatch. Users list excludes
-anonymous guest profiles (empty email) — those stay under Guests via Firebase
-Auth until `guest_sessions` is wired. App disputes (penalties / disputed
+anonymous guest profiles (empty email) — those stay under Guests via Supabase
+Auth (`is_anonymous`) plus `guest_sessions` for city/searches. App disputes (penalties / disputed
 requests & transactions) also read from Supabase.
 
 ## 1. Local setup
@@ -17,7 +17,7 @@ requests & transactions) also read from Supabase.
 1. Copy `.env.example` to `.env.local` and fill in:
    - `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (same project as the RN app).
    - `ADMIN_DATA_BACKEND=supabase` (default).
-   - Firebase Admin credentials (`FIREBASE_*`) for Google sign-in / guests.
+   - Firebase Admin credentials (`FIREBASE_*`) for Google sign-in.
    - `ADMIN_EMAILS`: comma-separated allowlist.
 2. Firebase Console → Authentication → Google enabled; authorize `localhost` and
    `www.pahincho.com`.
