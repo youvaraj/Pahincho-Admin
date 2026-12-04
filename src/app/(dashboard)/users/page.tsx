@@ -7,6 +7,7 @@ import { SearchInput } from "@/components/SearchInput";
 import { Card } from "@/components/Card";
 import { Spinner } from "@/components/Spinner";
 import { Pagination } from "@/components/Pagination";
+import { formatTimeAgo } from "@/lib/formatTime";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,6 +21,7 @@ const HEADERS = [
   "Unresolved penalty",
   "Joined",
   "Last login",
+  "Last seen",
 ];
 
 function UsersTableBody({ users }: { users: Awaited<ReturnType<typeof searchUsers>> }) {
@@ -58,6 +60,9 @@ function UsersTableBody({ users }: { users: Awaited<ReturnType<typeof searchUser
               </td>
               <td className="px-4 py-3 text-ink-muted">
                 {u.lastSignInAt ? new Date(u.lastSignInAt).toLocaleString() : "—"}
+              </td>
+              <td className="px-4 py-3 text-ink-muted">
+                {formatTimeAgo(u.lastSignInAt)}
               </td>
             </tr>
           ))}

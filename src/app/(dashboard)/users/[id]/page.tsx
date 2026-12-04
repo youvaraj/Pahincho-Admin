@@ -27,6 +27,7 @@ import { StatTile } from "@/components/StatTile";
 import { AdjustPointsForm } from "@/components/AdjustPointsForm";
 import { FollowUpEmailButton } from "@/components/FollowUpEmailButton";
 import { LOCATION_HEADERS, LocationCells } from "@/components/LocationCells";
+import { formatTimeAgo } from "@/lib/formatTime";
 
 function formatUserPlace(user: {
   city: string | null;
@@ -176,7 +177,9 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
             Joined {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—"}
             {" · "}
             Last login{" "}
-            {user.lastSignInAt ? new Date(user.lastSignInAt).toLocaleString() : "—"}
+            {user.lastSignInAt
+              ? `${new Date(user.lastSignInAt).toLocaleString()} (${formatTimeAgo(user.lastSignInAt)})`
+              : "—"}
           </p>
           {place ? <p className="mt-1 text-sm text-ink-muted">{place}</p> : null}
         </div>
