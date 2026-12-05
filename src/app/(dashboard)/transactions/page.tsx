@@ -4,6 +4,7 @@ import { getTransactions, enrichTransactionsWithLocations, type TransactionFilte
 import { TransactionsTable } from "@/components/TransactionsTable";
 import { Spinner } from "@/components/Spinner";
 import { Pagination } from "@/components/Pagination";
+import { PageHeader } from "@/components/PageHeader";
 
 const FILTERS: { value: TransactionFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -54,10 +55,10 @@ export default async function TransactionsPage({
 
   return (
     <div>
-      <h1 className="mb-1 text-lg font-semibold text-ink-primary">Transactions</h1>
-      <p className="mb-6 text-sm text-ink-secondary">
-        What&apos;s currently borrowed, given, overdue, or in dispute. Click a row for details.
-      </p>
+      <PageHeader
+        title="Transactions"
+        description="What's currently borrowed, given, overdue, or in dispute. Click a row for details."
+      />
 
       <div className="mb-4 flex gap-1">
         {FILTERS.map((f) => (

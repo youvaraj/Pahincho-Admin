@@ -7,6 +7,7 @@ import {
 import { WishlistTable } from "@/components/WishlistTable";
 import { Spinner } from "@/components/Spinner";
 import { Pagination } from "@/components/Pagination";
+import { PageHeader } from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,9 +21,11 @@ async function WishlistContent({ cursors }: { cursors: string[] }) {
 
   return (
     <>
-      <h1 className="mb-6 flex items-center gap-2 text-lg font-semibold text-ink-primary">
-        Wishlist <span className="text-ink-muted">({total.toLocaleString()})</span>
-      </h1>
+      <PageHeader
+        title="Wishlist"
+        count={total}
+        description="Items neighbors are watching for."
+      />
       <WishlistTable rows={rows} />
       <Pagination
         basePath="/wishlist"

@@ -107,11 +107,11 @@ export function TransactionsTable({
 
   return (
     <Card className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
+      <table className="w-full text-left text-[13px]">
         <thead className="border-b border-border text-ink-secondary">
           <tr>
             {HEADERS.map((h, i) => (
-              <th key={h || i} className="px-4 py-3 font-medium">
+              <th key={h || i} className="px-4 py-2 font-medium">
                 {h}
               </th>
             ))}
@@ -127,10 +127,10 @@ export function TransactionsTable({
                   onClick={() => toggle(t.transactionId)}
                   className="cursor-pointer border-b border-border last:border-0 hover:bg-page"
                 >
-                  <td className="px-4 py-3 text-ink-muted">
+                  <td className="px-4 py-2 text-ink-muted">
                     {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <Link
                       href={`/items/${t.itemId}`}
                       onClick={(e) => e.stopPropagation()}
@@ -139,7 +139,7 @@ export function TransactionsTable({
                       {t.itemId}
                     </Link>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <Link
                       href={`/users/${t.ownerId}`}
                       onClick={(e) => e.stopPropagation()}
@@ -148,7 +148,7 @@ export function TransactionsTable({
                       {t.ownerId}
                     </Link>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <Link
                       href={`/users/${t.borrowerId}`}
                       onClick={(e) => e.stopPropagation()}
@@ -157,19 +157,19 @@ export function TransactionsTable({
                       {t.borrowerId}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 capitalize">{t.transactionType}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2 capitalize">{t.transactionType}</td>
+                  <td className="px-4 py-2">
                     <StatusBadge
                       tone={overdue ? "warning" : transactionTone(t.status)}
                       label={overdue ? "overdue" : t.status}
                     />
                   </td>
-                  <td className="px-4 py-3">{t.pointsExchanged}</td>
-                  <td className="px-4 py-3 text-ink-muted">
+                  <td className="px-4 py-2">{t.pointsExchanged}</td>
+                  <td className="px-4 py-2 text-ink-muted">
                     {t.currentDueDate ? new Date(t.currentDueDate).toLocaleDateString() : "—"}
                   </td>
                   <LocationCells place={t} />
-                  <td className="px-4 py-3 text-ink-muted">
+                  <td className="px-4 py-2 text-ink-muted">
                     {t.createdAt ? new Date(t.createdAt).toLocaleDateString() : "—"}
                   </td>
                 </tr>

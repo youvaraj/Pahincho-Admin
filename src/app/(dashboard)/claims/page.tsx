@@ -5,6 +5,9 @@ import { getClaims } from "@/lib/queries";
 import { adminClaimTone, claimTone } from "@/lib/statusTone";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/Card";
+import { PageHeader } from "@/components/PageHeader";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const FILTERS: { value: ClaimStatus | "all"; label: string }[] = [
   { value: "all", label: "All" },
@@ -29,20 +32,15 @@ export default async function ClaimsPage({
 
   return (
     <div className="w-full">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="mb-1 text-lg font-semibold text-ink-primary">Claims</h1>
-          <p className="text-sm text-ink-secondary">
-            Admin-managed claim tickets. Track status and leave comments as you work them.
-          </p>
-        </div>
-        <Link
-          href="/claims/new"
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
-        >
-          New claim
-        </Link>
-      </div>
+      <PageHeader
+        title="Claims"
+        description="Admin-managed claim tickets. Track status and leave comments as you work them."
+        actions={
+          <Link href="/claims/new" className={cn(buttonVariants(), "no-underline")}>
+            New claim
+          </Link>
+        }
+      />
 
       <div className="mb-4 flex flex-wrap gap-1">
         {FILTERS.map((f) => {
@@ -64,31 +62,31 @@ export default async function ClaimsPage({
       </div>
 
       <Card className="mb-10 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-[13px]">
           <thead className="border-b border-border text-ink-secondary">
             <tr>
-              <th className="px-4 py-3 font-medium">Claim ID</th>
-              <th className="px-4 py-3 font-medium">Title</th>
-              <th className="px-4 py-3 font-medium">Claimer</th>
-              <th className="px-4 py-3 font-medium">User</th>
-              <th className="px-4 py-3 font-medium">Email</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Updated</th>
+              <th className="px-4 py-2 font-medium">Claim ID</th>
+              <th className="px-4 py-2 font-medium">Title</th>
+              <th className="px-4 py-2 font-medium">Claimer</th>
+              <th className="px-4 py-2 font-medium">User</th>
+              <th className="px-4 py-2 font-medium">Email</th>
+              <th className="px-4 py-2 font-medium">Status</th>
+              <th className="px-4 py-2 font-medium">Updated</th>
             </tr>
           </thead>
           <tbody>
             {claims.map((c) => (
               <tr key={c.id} className="border-b border-border last:border-0 hover:bg-page">
-                <td className="px-4 py-3 font-mono text-xs text-ink-secondary">{c.claimNumber}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2 font-mono text-xs text-ink-secondary">{c.claimNumber}</td>
+                <td className="px-4 py-2">
                   <Link href={`/claims/${c.id}`} className="font-medium text-accent hover:underline">
                     {c.title}
                   </Link>
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2">
                   {c.firstName} {c.lastName}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2">
                   {c.userId ? (
                     <Link
                       href={`/users/${c.userId}`}
@@ -100,11 +98,11 @@ export default async function ClaimsPage({
                     <span className="text-ink-muted">—</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-ink-secondary">{c.email}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2 text-ink-secondary">{c.email}</td>
+                <td className="px-4 py-2">
                   <StatusBadge tone={adminClaimTone(c.status)} label={CLAIM_STATUS_LABELS[c.status]} />
                 </td>
-                <td className="px-4 py-3 text-ink-muted">
+                <td className="px-4 py-2 text-ink-muted">
                   {c.updatedAt ? new Date(c.updatedAt).toLocaleDateString() : "—"}
                 </td>
               </tr>
@@ -129,25 +127,25 @@ export default async function ClaimsPage({
         Read-only feed of escalated/disputed penalties, requests, and transactions from the app.
       </p>
       <Card className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-[13px]">
           <thead className="border-b border-border text-ink-secondary">
             <tr>
-              <th className="px-4 py-3 font-medium">Type</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">User</th>
-              <th className="px-4 py-3 font-medium">Item</th>
-              <th className="px-4 py-3 font-medium">Reason</th>
-              <th className="px-4 py-3 font-medium">Created</th>
+              <th className="px-4 py-2 font-medium">Type</th>
+              <th className="px-4 py-2 font-medium">Status</th>
+              <th className="px-4 py-2 font-medium">User</th>
+              <th className="px-4 py-2 font-medium">Item</th>
+              <th className="px-4 py-2 font-medium">Reason</th>
+              <th className="px-4 py-2 font-medium">Created</th>
             </tr>
           </thead>
           <tbody>
             {disputes.map((c) => (
               <tr key={`${c.kind}-${c.id}`} className="border-b border-border last:border-0 hover:bg-page">
-                <td className="px-4 py-3 capitalize">{c.kind}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2 capitalize">{c.kind}</td>
+                <td className="px-4 py-2">
                   <StatusBadge tone={claimTone(c.status)} label={c.status} />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2">
                   {c.userId ? (
                     <Link href={`/users/${c.userId}`} className="font-mono text-xs text-accent hover:underline">
                       {c.userId}
@@ -156,7 +154,7 @@ export default async function ClaimsPage({
                     <span className="text-ink-muted">—</span>
                   )}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2">
                   {c.itemId ? (
                     <Link href={`/items/${c.itemId}`} className="font-mono text-xs text-accent hover:underline">
                       {c.itemId}
@@ -165,10 +163,10 @@ export default async function ClaimsPage({
                     <span className="text-ink-muted">—</span>
                   )}
                 </td>
-                <td className="px-4 py-3 max-w-xs truncate" title={c.reason ?? undefined}>
+                <td className="px-4 py-2 max-w-xs truncate" title={c.reason ?? undefined}>
                   {c.reason ?? "—"}
                 </td>
-                <td className="px-4 py-3 text-ink-muted">
+                <td className="px-4 py-2 text-ink-muted">
                   {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}
                 </td>
               </tr>

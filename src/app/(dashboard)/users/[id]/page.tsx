@@ -75,47 +75,47 @@ function TransactionsTable({
     return <p className="px-4 py-6 text-center text-sm text-ink-muted">None.</p>;
   }
   return (
-    <table className="w-full text-left text-sm">
+    <table className="w-full text-left text-[13px]">
       <thead className="border-b border-border text-ink-secondary">
         <tr>
-          <th className="px-4 py-3 font-medium">Item</th>
-          <th className="px-4 py-3 font-medium">{counterpartLabel}</th>
-          <th className="px-4 py-3 font-medium">Status</th>
-          {showDue ? <th className="px-4 py-3 font-medium">Due</th> : null}
+          <th className="px-4 py-2 font-medium">Item</th>
+          <th className="px-4 py-2 font-medium">{counterpartLabel}</th>
+          <th className="px-4 py-2 font-medium">Status</th>
+          {showDue ? <th className="px-4 py-2 font-medium">Due</th> : null}
           {LOCATION_HEADERS.map((h) => (
-            <th key={h} className="px-4 py-3 font-medium">
+            <th key={h} className="px-4 py-2 font-medium">
               {h}
             </th>
           ))}
-          <th className="px-4 py-3 font-medium">Created</th>
+          <th className="px-4 py-2 font-medium">Created</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((t) => (
           <tr key={t.transactionId} className="border-b border-border last:border-0 hover:bg-page">
-            <td className="px-4 py-3">
+            <td className="px-4 py-2">
               <Link href={`/items/${t.itemId}`} className="text-accent hover:underline">
                 {t.itemId}
               </Link>
             </td>
-            <td className="px-4 py-3">
+            <td className="px-4 py-2">
               <Link href={`/users/${counterpartId(t)}`} className="text-accent hover:underline">
                 {counterpartId(t)}
               </Link>
             </td>
-            <td className="px-4 py-3">
+            <td className="px-4 py-2">
               <StatusBadge
                 tone={isTransactionOverdue(t) ? "warning" : transactionTone(t.status)}
                 label={isTransactionOverdue(t) ? "overdue" : t.status}
               />
             </td>
             {showDue ? (
-              <td className="px-4 py-3 text-ink-muted">
+              <td className="px-4 py-2 text-ink-muted">
                 {t.currentDueDate ? new Date(t.currentDueDate).toLocaleDateString() : "—"}
               </td>
             ) : null}
             <LocationCells place={t} />
-            <td className="px-4 py-3 text-ink-muted">
+            <td className="px-4 py-2 text-ink-muted">
               {t.createdAt ? new Date(t.createdAt).toLocaleDateString() : "—"}
             </td>
           </tr>
@@ -218,28 +218,28 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
         {postedItems.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-ink-muted">None.</p>
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-[13px]">
             <thead className="border-b border-border text-ink-secondary">
               <tr>
-                <th className="px-4 py-3 font-medium">Title</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Points (rent)</th>
-                <th className="px-4 py-3 font-medium">Listed</th>
+                <th className="px-4 py-2 font-medium">Title</th>
+                <th className="px-4 py-2 font-medium">Status</th>
+                <th className="px-4 py-2 font-medium">Points (rent)</th>
+                <th className="px-4 py-2 font-medium">Listed</th>
               </tr>
             </thead>
             <tbody>
               {postedItems.map((item) => (
                 <tr key={item.itemId} className="border-b border-border last:border-0 hover:bg-page">
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <Link href={`/items/${item.itemId}`} className="text-accent hover:underline">
                       {item.title}
                     </Link>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <StatusBadge tone={itemTone(item.status)} label={item.status} />
                   </td>
-                  <td className="px-4 py-3">{item.pointsToRent}</td>
-                  <td className="px-4 py-3 text-ink-muted">
+                  <td className="px-4 py-2">{item.pointsToRent}</td>
+                  <td className="px-4 py-2 text-ink-muted">
                     {item.listedAt ? new Date(item.listedAt).toLocaleDateString() : "—"}
                   </td>
                 </tr>
@@ -311,31 +311,31 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
           {supportClaims.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-ink-muted">No support claims yet.</p>
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-[13px]">
               <thead className="border-b border-border text-ink-secondary">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Claim ID</th>
-                  <th className="px-4 py-3 font-medium">Title</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium">Updated</th>
+                  <th className="px-4 py-2 font-medium">Claim ID</th>
+                  <th className="px-4 py-2 font-medium">Title</th>
+                  <th className="px-4 py-2 font-medium">Status</th>
+                  <th className="px-4 py-2 font-medium">Updated</th>
                 </tr>
               </thead>
               <tbody>
                 {supportClaims.map((c) => (
                   <tr key={c.id} className="border-b border-border last:border-0 hover:bg-page">
-                    <td className="px-4 py-3 font-mono text-xs text-ink-secondary">{c.claimNumber}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2 font-mono text-xs text-ink-secondary">{c.claimNumber}</td>
+                    <td className="px-4 py-2">
                       <Link href={`/claims/${c.id}`} className="text-accent hover:underline">
                         {c.title}
                       </Link>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2">
                       <StatusBadge
                         tone={adminClaimTone(c.status)}
                         label={CLAIM_STATUS_LABELS[c.status]}
                       />
                     </td>
-                    <td className="px-4 py-3 text-ink-muted">
+                    <td className="px-4 py-2 text-ink-muted">
                       {c.updatedAt ? new Date(c.updatedAt).toLocaleDateString() : "—"}
                     </td>
                   </tr>
@@ -350,24 +350,24 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
         {appDisputes.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-ink-muted">None.</p>
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-[13px]">
             <thead className="border-b border-border text-ink-secondary">
               <tr>
-                <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Item</th>
-                <th className="px-4 py-3 font-medium">Reason</th>
-                <th className="px-4 py-3 font-medium">Created</th>
+                <th className="px-4 py-2 font-medium">Type</th>
+                <th className="px-4 py-2 font-medium">Status</th>
+                <th className="px-4 py-2 font-medium">Item</th>
+                <th className="px-4 py-2 font-medium">Reason</th>
+                <th className="px-4 py-2 font-medium">Created</th>
               </tr>
             </thead>
             <tbody>
               {appDisputes.map((c) => (
                 <tr key={`${c.kind}-${c.id}`} className="border-b border-border last:border-0 hover:bg-page">
-                  <td className="px-4 py-3 capitalize">{c.kind}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2 capitalize">{c.kind}</td>
+                  <td className="px-4 py-2">
                     <StatusBadge tone={claimTone(c.status)} label={c.status} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     {c.itemId ? (
                       <Link href={`/items/${c.itemId}`} className="text-accent hover:underline">
                         {c.itemId}
@@ -376,10 +376,10 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
                       "—"
                     )}
                   </td>
-                  <td className="px-4 py-3 max-w-xs truncate" title={c.reason ?? undefined}>
+                  <td className="px-4 py-2 max-w-xs truncate" title={c.reason ?? undefined}>
                     {c.reason ?? "—"}
                   </td>
-                  <td className="px-4 py-3 text-ink-muted">
+                  <td className="px-4 py-2 text-ink-muted">
                     {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}
                   </td>
                 </tr>
@@ -397,30 +397,30 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
         {pointsHistory.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-ink-muted">None.</p>
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-[13px]">
             <thead className="border-b border-border text-ink-secondary">
               <tr>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Category</th>
-                <th className="px-4 py-3 font-medium">Description</th>
-                <th className="px-4 py-3 font-medium">Related</th>
-                <th className="px-4 py-3 font-medium">Amount</th>
-                <th className="px-4 py-3 font-medium">Balance</th>
+                <th className="px-4 py-2 font-medium">Date</th>
+                <th className="px-4 py-2 font-medium">Category</th>
+                <th className="px-4 py-2 font-medium">Description</th>
+                <th className="px-4 py-2 font-medium">Related</th>
+                <th className="px-4 py-2 font-medium">Amount</th>
+                <th className="px-4 py-2 font-medium">Balance</th>
               </tr>
             </thead>
             <tbody>
               {pointsHistory.map((p) => (
                 <tr key={p.id} className="border-b border-border last:border-0 hover:bg-page">
-                  <td className="px-4 py-3 text-ink-muted">
+                  <td className="px-4 py-2 text-ink-muted">
                     {p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "—"}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <StatusBadge tone={pointsTransactionTone(p.type)} label={p.category} />
                   </td>
-                  <td className="px-4 py-3 max-w-xs truncate" title={p.description}>
+                  <td className="px-4 py-2 max-w-xs truncate" title={p.description}>
                     {p.description || "—"}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     {p.relatedItemId ? (
                       <Link href={`/items/${p.relatedItemId}`} className="text-accent hover:underline">
                         {p.relatedItemTitle || p.relatedItemId}
@@ -433,11 +433,11 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
                       <span className="text-ink-muted">—</span>
                     )}
                   </td>
-                  <td className={`px-4 py-3 font-medium ${p.amount >= 0 ? "text-good" : "text-critical"}`}>
+                  <td className={`px-4 py-2 font-medium ${p.amount >= 0 ? "text-good" : "text-critical"}`}>
                     {p.amount >= 0 ? "+" : ""}
                     {p.amount.toLocaleString()}
                   </td>
-                  <td className="px-4 py-3 text-ink-muted">{p.balance.toLocaleString()}</td>
+                  <td className="px-4 py-2 text-ink-muted">{p.balance.toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

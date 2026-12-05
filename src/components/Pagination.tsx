@@ -1,13 +1,8 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-/**
- * Prev/Next paging over a Firestore cursor stack — each `cursors` entry is the last
- * doc id of the page reached by that step, so building the next/prev href is just
- * pushing/popping the stack. No arbitrary page-N jump: Firestore has no cheap
- * random-access offset, so this intentionally stays sequential (constant cost per
- * click, regardless of how deep you page).
- */
 function listHref(
   basePath: string,
   extraQuery: Record<string, string | undefined> | undefined,
@@ -38,9 +33,7 @@ export function Pagination({
   hasNext: boolean;
   prevCursors?: string[];
   nextCursors?: string[];
-  /** Filters/search to keep on prev/next (e.g. status, dropoff, q). */
   extraQuery?: Record<string, string | undefined>;
-  /** Use `page=N` instead of the cursor stack (Supabase offset lists). */
   usePageParam?: boolean;
 }) {
   const prevHref = usePageParam
@@ -56,17 +49,16 @@ export function Pagination({
       })
     : listHref(basePath, extraQuery, nextCursors);
 
+  const btn = buttonVariants({ variant: "outline", size: "default" });
+
   return (
-    <div className="mt-4 flex items-center justify-between">
+    <div className="mt-6 flex items-center justify-between">
       {hasPrev ? (
-        <Link
-          href={prevHref}
-          className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink-primary hover:bg-page"
-        >
+        <Link href={prevHref} className={cn(btn, "no-underline")}>
           <ChevronLeft size={15} /> Previous
         </Link>
       ) : (
-        <span className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-ink-muted opacity-50">
+        <span className={cn(btn, "pointer-events-none opacity-40")}>
           <ChevronLeft size={15} /> Previous
         </span>
       )}
@@ -74,14 +66,11 @@ export function Pagination({
       <span className="text-sm text-ink-muted">Page {currentPage}</span>
 
       {hasNext ? (
-        <Link
-          href={nextHref}
-          className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink-primary hover:bg-page"
-        >
+        <Link href={nextHref} className={cn(btn, "no-underline")}>
           Next <ChevronRight size={15} />
         </Link>
       ) : (
-        <span className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-ink-muted opacity-50">
+        <span className={cn(btn, "pointer-events-none opacity-40")}>
           Next <ChevronRight size={15} />
         </span>
       )}

@@ -9,13 +9,13 @@ export const LOCATION_HEADERS = [
 export function LocationCells({ place }: { place: LocationFields }) {
   return (
     <>
-      <td className="px-4 py-3 text-ink-muted">
+      <td className="px-4 py-2 text-ink-muted">
         {formatCityZip(place.itemCity, place.itemZipCode)}
       </td>
-      <td className="px-4 py-3 text-ink-muted">
+      <td className="px-4 py-2 text-ink-muted">
         {formatCityZip(place.requesterCity, place.requesterZipCode)}
       </td>
-      <td className="px-4 py-3 text-ink-muted">{formatMiles(place.distanceMiles)}</td>
+      <td className="px-4 py-2 text-ink-muted">{formatMiles(place.distanceMiles)}</td>
     </>
   );
 }

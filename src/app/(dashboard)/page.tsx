@@ -1,12 +1,16 @@
 import { getKpis } from "@/lib/queries";
 import { StatTile } from "@/components/StatTile";
+import { PageHeader } from "@/components/PageHeader";
 
 export default async function OverviewPage() {
   const kpis = await getKpis();
 
   return (
     <div className="w-full">
-      <h1 className="mb-6 text-lg font-semibold text-ink-primary">Overview</h1>
+      <PageHeader
+        title="Overview"
+        description="Snapshot of signups, listings, and open issues."
+      />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatTile label="Total users" value={kpis.totalUsers} />
         <StatTile

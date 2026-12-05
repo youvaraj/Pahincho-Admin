@@ -3,6 +3,7 @@
 import { Loader2, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
+import { Input } from "@/components/ui/input";
 
 /**
  * Debounces input, then does a client-side (no full reload) URL update so the
@@ -26,9 +27,6 @@ export function SearchInput({
   const [isPending, startTransition] = useTransition();
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Keep the field in sync with the URL (e.g. browser back/forward) without an
-  // effect — adjusting state during render, per React's guidance on deriving
-  // state from a changed prop.
   if (initialValue !== syncedValue) {
     setSyncedValue(initialValue);
     setValue(initialValue);
@@ -51,8 +49,11 @@ export function SearchInput({
 
   return (
     <div className="relative w-full max-w-md">
-      <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
-      <input
+      <Search
+        size={16}
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
+      />
+      <Input
         type="text"
         value={value}
         onChange={(e) => {
@@ -60,7 +61,7 @@ export function SearchInput({
           scheduleNavigate(e.target.value);
         }}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-border bg-surface py-2 pl-9 pr-9 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft"
+        className="h-10 bg-card pl-9 pr-9 shadow-none"
       />
       {isPending && (
         <Loader2

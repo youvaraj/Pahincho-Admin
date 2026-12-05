@@ -8,6 +8,7 @@ import {
   sortUsers,
 } from "@/lib/queries";
 import {
+  USERS_PAGE_SIZE,
   defaultUserSortDir,
   nextUserSortDir,
   parseUserSort,
@@ -18,10 +19,19 @@ import {
 import { userTone } from "@/lib/statusTone";
 import { StatusBadge } from "@/components/StatusBadge";
 import { SearchInput } from "@/components/SearchInput";
-import { Card } from "@/components/Card";
+import { PageHeader } from "@/components/PageHeader";
 import { Spinner } from "@/components/Spinner";
 import { Pagination } from "@/components/Pagination";
 import { formatTimeAgo } from "@/lib/formatTime";
+import { Card } from "@/components/Card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -32,7 +42,6 @@ const COLUMNS: { key: UserSortKey; label: string }[] = [
   { key: "status", label: "Status" },
   { key: "listed", label: "Listed" },
   { key: "borrowed", label: "Borrowed" },
-  { key: "penalty", label: "Unresolved penalty" },
   { key: "joined", label: "Joined" },
   { key: "lastLogin", label: "Last login" },
   { key: "lastSeen", label: "Last seen" },
@@ -71,31 +80,32 @@ function SortHeader({
   current,
   dir,
   q,
+  page,
 }: {
   column: { key: UserSortKey; label: string };
   current: UserSortKey;
   dir: UserSortDir;
   q: string;
+  page: number;
 }) {
   const active = column.key === current;
   const nextDir = nextUserSortDir(column.key, current, dir);
   const Icon = !active ? ChevronsUpDown : dir === "asc" ? ChevronUp : ChevronDown;
   return (
-    <th
-      className="px-4 py-3 font-medium"
+    <TableHead
       aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}
     >
       <Link
-        href={usersHref({ q, sort: column.key, dir: nextDir })}
-        className={`inline-flex items-center gap-1 hover:text-ink-primary ${
-          active ? "text-ink-primary" : "text-ink-secondary"
+        href={usersHref({ q, sort: column.key, dir: nextDir, page })}
+        className={`inline-flex items-center gap-1.5 hover:text-ink-primary ${
+          active ? "text-ink-primary" : "text-ink-muted"
         }`}
         prefetch={false}
       >
         {column.label}
-        <Icon size={14} strokeWidth={2} className={active ? "text-accent" : "text-ink-muted"} />
+        <Icon size={14} strokeWidth={2} className={active ? "text-primary" : "text-ink-muted"} />
       </Link>
-    </th>
+    </TableHead>
   );
 }
 
@@ -104,17 +114,19 @@ function UsersTableBody({
   sort,
   dir,
   q,
+  page,
 }: {
   users: Awaited<ReturnType<typeof searchUsers>>;
   sort: UserSortKey;
   dir: UserSortDir;
   q: string;
+  page: number;
 }) {
   return (
-    <Card className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-border text-ink-secondary">
-          <tr>
+    <Card>
+      <Table>
+        <TableHeader className="bg-muted/40">
+          <TableRow className="hover:bg-transparent">
             {COLUMNS.map((column) => (
               <SortHeader
                 key={column.label}
@@ -122,48 +134,48 @@ function UsersTableBody({
                 current={sort}
                 dir={dir}
                 q={q}
+                page={page}
               />
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {users.map((u) => (
-            <tr key={u.userId} className="border-b border-border last:border-0 hover:bg-page">
-              <td className="px-4 py-3 font-medium">
-                <Link href={`/users/${u.userId}`} className="text-accent hover:underline">
+            <TableRow key={u.userId}>
+              <TableCell className="font-medium">
+                <Link href={`/users/${u.userId}`} className="text-primary hover:underline">
                   {u.firstName} {u.lastName}
                 </Link>
-              </td>
-              <td className="px-4 py-3 text-ink-secondary">{u.email}</td>
-              <td className="px-4 py-3">
+              </TableCell>
+              <TableCell className="text-ink-secondary">{u.email}</TableCell>
+              <TableCell>
                 <div className="flex items-center gap-2">
                   <StatusBadge tone={userTone(u.accountStatus)} label={u.accountStatus} />
                   {u.isAccountFrozen && <StatusBadge tone="warning" label="frozen" />}
                 </div>
-              </td>
-              <td className="px-4 py-3">{u.listedItemCount}</td>
-              <td className="px-4 py-3">{u.borrowedItemCount}</td>
-              <td className="px-4 py-3">{u.unresolvedPenaltyAmount}</td>
-              <td className="px-4 py-3 text-ink-muted">
+              </TableCell>
+              <TableCell>{u.listedItemCount}</TableCell>
+              <TableCell>{u.borrowedItemCount}</TableCell>
+              <TableCell className="text-ink-muted">
                 {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
-              </td>
-              <td className="px-4 py-3 text-ink-muted">
+              </TableCell>
+              <TableCell className="text-ink-muted">
                 {u.lastSignInAt ? new Date(u.lastSignInAt).toLocaleString() : "—"}
-              </td>
-              <td className="px-4 py-3 text-ink-muted">
+              </TableCell>
+              <TableCell className="text-ink-muted">
                 {formatTimeAgo(u.lastSignInAt)}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
           {users.length === 0 && (
-            <tr>
-              <td colSpan={COLUMNS.length} className="px-4 py-6 text-center text-ink-muted">
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={COLUMNS.length} className="py-10 text-center text-ink-muted">
                 No users found.
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           )}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </Card>
   );
 }
@@ -173,39 +185,31 @@ async function UsersContent({
   pageNum,
   sort,
   dir,
+  total,
 }: {
   q: string;
   pageNum: number;
   sort: UserSortKey;
   dir: UserSortDir;
+  total: number;
 }) {
-  const total = await getUsersCount();
   const extraQuery = usersQuery({ q, sort, dir });
 
   if (q) {
     const users = sortUsers(await searchUsers(q), sort, dir);
-    return (
-      <>
-        <h1 className="mb-6 flex items-center gap-2 text-lg font-semibold text-ink-primary">
-          Users <span className="text-ink-muted">({total.toLocaleString()})</span>
-        </h1>
-        <UsersTableBody users={users} sort={sort} dir={dir} q={q} />
-      </>
-    );
+    return <UsersTableBody users={users} sort={sort} dir={dir} q={q} page={1} />;
   }
 
-  const page = await getUsersPage({ page: pageNum, sort, dir });
+  const page = await getUsersPage({ page: pageNum, limit: USERS_PAGE_SIZE });
+  const users = sortUsers(page.rows, sort, dir);
   return (
     <>
-      <h1 className="mb-6 flex items-center gap-2 text-lg font-semibold text-ink-primary">
-        Users <span className="text-ink-muted">({total.toLocaleString()})</span>
-      </h1>
-      <UsersTableBody users={page.rows} sort={sort} dir={dir} q={q} />
+      <UsersTableBody users={users} sort={sort} dir={dir} q={q} page={pageNum} />
       <Pagination
         basePath="/users"
         currentPage={pageNum}
         hasPrev={pageNum > 1}
-        hasNext={pageNum * 25 < total}
+        hasNext={pageNum * USERS_PAGE_SIZE < total}
         extraQuery={extraQuery}
         usePageParam
       />
@@ -222,10 +226,16 @@ export default async function UsersPage({
   const sort = parseUserSort(sortParam);
   const dir = parseUserSortDir(dirParam, sort);
   const pageNum = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
+  const total = await getUsersCount();
 
   return (
     <div className="w-full">
-      <div className="mb-6">
+      <PageHeader
+        title="Users"
+        count={total}
+        description="Registered accounts. Sort reorders the current page of 100."
+      />
+      <div className="mb-5">
         <SearchInput
           initialValue={q}
           placeholder="Search by name or email…"
@@ -233,7 +243,7 @@ export default async function UsersPage({
         />
       </div>
       <Suspense key={`${q}|${pageNum}|${sort}|${dir}`} fallback={<Spinner />}>
-        <UsersContent q={q} pageNum={pageNum} sort={sort} dir={dir} />
+        <UsersContent q={q} pageNum={pageNum} sort={sort} dir={dir} total={total} />
       </Suspense>
     </div>
   );

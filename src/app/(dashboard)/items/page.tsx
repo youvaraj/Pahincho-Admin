@@ -15,6 +15,7 @@ import { ItemsFilters } from "@/components/ItemsFilters";
 import { Card } from "@/components/Card";
 import { Spinner } from "@/components/Spinner";
 import { Pagination } from "@/components/Pagination";
+import { PageHeader } from "@/components/PageHeader";
 
 const HEADERS = [
   "Title",
@@ -29,11 +30,11 @@ const HEADERS = [
 function ItemsTableBody({ items }: { items: Awaited<ReturnType<typeof searchItems>> }) {
   return (
     <Card className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
+      <table className="w-full text-left text-[13px]">
         <thead className="border-b border-border text-ink-secondary">
           <tr>
             {HEADERS.map((h) => (
-              <th key={h} className="px-4 py-3 font-medium">
+              <th key={h} className="px-4 py-2 font-medium">
                 {h}
               </th>
             ))}
@@ -42,12 +43,12 @@ function ItemsTableBody({ items }: { items: Awaited<ReturnType<typeof searchItem
         <tbody>
           {items.map((item) => (
             <tr key={item.itemId} className="border-b border-border last:border-0 hover:bg-page">
-              <td className="px-4 py-3 font-medium">
+              <td className="px-4 py-2 font-medium">
                 <Link href={`/items/${item.itemId}`} className="text-accent hover:underline">
                   {item.title}
                 </Link>
               </td>
-              <td className="px-4 py-3">
+              <td className="px-4 py-2">
                 <Link
                   href={`/users/${item.ownerId}`}
                   className="font-mono text-xs text-ink-secondary hover:underline"
@@ -55,15 +56,15 @@ function ItemsTableBody({ items }: { items: Awaited<ReturnType<typeof searchItem
                   {item.ownerId}
                 </Link>
               </td>
-              <td className="px-4 py-3">
+              <td className="px-4 py-2">
                 <StatusBadge tone={itemTone(item.status)} label={item.status} />
               </td>
-              <td className="px-4 py-3 text-ink-secondary">
+              <td className="px-4 py-2 text-ink-secondary">
                 {item.ownerWillingToDropoff ? "Yes" : "No"}
               </td>
-              <td className="px-4 py-3">{item.pointsToAcquire}</td>
-              <td className="px-4 py-3">{item.pointsToRent}</td>
-              <td className="px-4 py-3 text-ink-muted">
+              <td className="px-4 py-2">{item.pointsToAcquire}</td>
+              <td className="px-4 py-2">{item.pointsToRent}</td>
+              <td className="px-4 py-2 text-ink-muted">
                 {item.listedAt ? new Date(item.listedAt).toLocaleDateString() : "—"}
               </td>
             </tr>
@@ -151,7 +152,10 @@ export default async function ItemsPage({
 
   return (
     <div className="w-full">
-      <h1 className="mb-4 text-lg font-semibold text-ink-primary">Items</h1>
+      <PageHeader
+        title="Items"
+        description="Browse listings and filter by status or drop-off."
+      />
       <div className="mb-3">
         <ItemsFilters q={q} status={status} dropoff={dropoff} />
       </div>

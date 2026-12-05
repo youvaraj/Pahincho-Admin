@@ -1,5 +1,6 @@
 import { getGuestUsers } from "@/lib/queries";
 import { Card } from "@/components/Card";
+import { PageHeader } from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -24,19 +25,17 @@ export default async function GuestsPage() {
 
   return (
     <div className="w-full">
-      <h1 className="mb-1 text-lg font-semibold text-ink-primary">
-        Guest users <span className="text-ink-muted">({guests.length.toLocaleString()})</span>
-      </h1>
-      <p className="mb-6 text-sm text-ink-secondary">
-        Anonymous browse sessions from Supabase. Location and searches appear once a guest
-        allows location or uses the home search box. {withLocation.toLocaleString()} of {guests.length.toLocaleString()} have a city.
-      </p>
+      <PageHeader
+        title="Guest users"
+        count={guests.length}
+        description={`Anonymous browse sessions. Location and searches appear once a guest allows location or uses search. ${withLocation.toLocaleString()} of ${guests.length.toLocaleString()} have a city.`}
+      />
       <Card className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-[13px]">
           <thead className="border-b border-border text-ink-secondary">
             <tr>
               {HEADERS.map((header) => (
-                <th key={header} className="px-4 py-3 font-medium">
+                <th key={header} className="px-4 py-2 font-medium">
                   {header}
                 </th>
               ))}
@@ -45,14 +44,14 @@ export default async function GuestsPage() {
           <tbody>
             {guests.map((guest) => (
               <tr key={guest.uid} className="border-b border-border last:border-0">
-                <td className="px-4 py-3 font-mono text-xs text-ink-secondary">{guest.uid}</td>
-                <td className="px-4 py-3 text-ink-muted">{formatWhen(guest.createdAt)}</td>
-                <td className="px-4 py-3 text-ink-muted">{formatWhen(guest.lastSignInAt)}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2 font-mono text-xs text-ink-secondary">{guest.uid}</td>
+                <td className="px-4 py-2 text-ink-muted">{formatWhen(guest.createdAt)}</td>
+                <td className="px-4 py-2 text-ink-muted">{formatWhen(guest.lastSignInAt)}</td>
+                <td className="px-4 py-2">
                   {formatPlace(guest.city, guest.state, guest.country)}
                 </td>
-                <td className="px-4 py-3 text-ink-muted">{formatWhen(guest.locationUpdatedAt)}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2 text-ink-muted">{formatWhen(guest.locationUpdatedAt)}</td>
+                <td className="px-4 py-2">
                   {guest.recentSearches.length ? guest.recentSearches.join(", ") : "—"}
                 </td>
               </tr>

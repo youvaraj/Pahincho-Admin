@@ -37,6 +37,7 @@ export type {
 
 export type { UserSortDir, UserSortKey } from "./userSort";
 export {
+  USERS_PAGE_SIZE,
   defaultUserSortDir,
   nextUserSortDir,
   parseUserSort,

@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 export function Card({
   children,
   className = "",
@@ -6,7 +8,12 @@ export function Card({
   className?: string;
 }) {
   return (
-    <div className={`rounded-2xl border border-border bg-surface ${className}`}>
+    <div
+      className={cn(
+        "overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm",
+        className,
+      )}
+    >
       {children}
     </div>
   );

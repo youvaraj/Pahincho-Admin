@@ -88,10 +88,10 @@ export function WishlistTable({ rows }: { rows: WishlistRowWithUser[] }) {
       )}
 
       <Card className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-[13px]">
           <thead className="border-b border-border text-ink-secondary">
             <tr>
-              <th className="w-10 px-4 py-3">
+              <th className="w-10 px-4 py-2">
                 <input
                   type="checkbox"
                   checked={allSelected}
@@ -101,11 +101,11 @@ export function WishlistTable({ rows }: { rows: WishlistRowWithUser[] }) {
                   className="h-4 w-4 rounded border-border accent-accent"
                 />
               </th>
-              <th className="px-4 py-3 font-medium">Wish</th>
-              <th className="px-4 py-3 font-medium">User</th>
-              <th className="px-4 py-3 font-medium">Priority</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Posted</th>
+              <th className="px-4 py-2 font-medium">Wish</th>
+              <th className="px-4 py-2 font-medium">User</th>
+              <th className="px-4 py-2 font-medium">Priority</th>
+              <th className="px-4 py-2 font-medium">Status</th>
+              <th className="px-4 py-2 font-medium">Posted</th>
             </tr>
           </thead>
           <tbody>
@@ -114,7 +114,7 @@ export function WishlistTable({ rows }: { rows: WishlistRowWithUser[] }) {
                 key={w.wishlistId}
                 className="border-b border-border last:border-0 hover:bg-page"
               >
-                <td className="px-4 py-3">
+                <td className="px-4 py-2">
                   <input
                     type="checkbox"
                     checked={selected.has(w.wishlistId)}
@@ -124,7 +124,7 @@ export function WishlistTable({ rows }: { rows: WishlistRowWithUser[] }) {
                     className="h-4 w-4 rounded border-border accent-accent"
                   />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2">
                   <p className="font-medium text-ink-primary">{w.itemTitle || "—"}</p>
                   {w.description ? (
                     <p
@@ -135,7 +135,7 @@ export function WishlistTable({ rows }: { rows: WishlistRowWithUser[] }) {
                     </p>
                   ) : null}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2">
                   {w.userId ? (
                     <Link href={`/users/${w.userId}`} className="text-accent hover:underline">
                       {userLabel(w)}
@@ -147,13 +147,13 @@ export function WishlistTable({ rows }: { rows: WishlistRowWithUser[] }) {
                     <p className="mt-0.5 text-xs text-ink-muted">{w.userEmail}</p>
                   ) : null}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2">
                   <StatusBadge tone={wishlistPriorityTone(w.priority)} label={w.priority} />
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-2">
                   <StatusBadge tone={wishlistStatusTone(w.status)} label={w.status} />
                 </td>
-                <td className="px-4 py-3 text-ink-muted">
+                <td className="px-4 py-2 text-ink-muted">
                   {w.createdAt ? new Date(w.createdAt).toLocaleDateString() : "—"}
                 </td>
               </tr>

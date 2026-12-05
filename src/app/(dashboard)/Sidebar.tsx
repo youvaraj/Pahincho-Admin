@@ -11,6 +11,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
@@ -26,7 +27,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
   const pathname = usePathname();
 
   return (
-    <nav className={`flex flex-1 flex-col gap-1 ${collapsed ? "px-1.5" : "px-2"}`}>
+    <nav className={`flex flex-1 flex-col gap-1 ${collapsed ? "px-2" : "px-3"}`}>
       {NAV_LINKS.map((link) => {
         const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
         const Icon = link.icon;
@@ -37,15 +38,16 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
             prefetch={false}
             title={collapsed ? link.label : undefined}
             aria-label={link.label}
-            className={`flex items-center rounded-lg py-2 text-sm font-medium transition-colors ${
-              collapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
-            } ${
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "flex items-center rounded-lg py-2 text-sm font-medium transition-colors",
+              collapsed ? "justify-center px-0" : "gap-3 px-3",
               isActive
-                ? "bg-accent-soft text-accent"
-                : "text-ink-secondary hover:bg-page hover:text-ink-primary"
-            }`}
+                ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                : "text-ink-secondary hover:bg-muted hover:text-ink-primary",
+            )}
           >
-            <Icon size={17} strokeWidth={2} className="shrink-0" />
+            <Icon size={18} strokeWidth={2} className="shrink-0" />
             {!collapsed && <span className="truncate">{link.label}</span>}
           </Link>
         );

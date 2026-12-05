@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { BASE_PATH } from "@/lib/basePath";
 
 export function SignOutButton({ compact = false }: { compact?: boolean }) {
@@ -15,25 +16,23 @@ export function SignOutButton({ compact = false }: { compact?: boolean }) {
 
   if (compact) {
     return (
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         onClick={handleSignOut}
         title="Sign out"
         aria-label="Sign out"
-        className="rounded-md p-1.5 text-ink-secondary hover:bg-page hover:text-ink-primary"
       >
-        <LogOut size={16} strokeWidth={2} />
-      </button>
+        <LogOut />
+      </Button>
     );
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleSignOut}
-      className="text-sm text-ink-secondary underline-offset-2 hover:text-ink-primary hover:underline"
-    >
+    <Button type="button" variant="ghost" size="sm" onClick={handleSignOut} className="justify-start px-0">
+      <LogOut />
       Sign out
-    </button>
+    </Button>
   );
 }

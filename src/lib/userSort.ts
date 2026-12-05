@@ -1,10 +1,11 @@
+export const USERS_PAGE_SIZE = 100;
+
 export const USER_SORT_KEYS = [
   "name",
   "email",
   "status",
   "listed",
   "borrowed",
-  "penalty",
   "joined",
   "lastLogin",
   "lastSeen",
@@ -96,9 +97,6 @@ export function compareUsers(
       break;
     case "borrowed":
       result = compareValues(a.borrowedItemCount, b.borrowedItemCount);
-      break;
-    case "penalty":
-      result = compareValues(a.unresolvedPenaltyAmount, b.unresolvedPenaltyAmount);
       break;
     case "joined":
       result = compareValues(stamp(a.createdAt), stamp(b.createdAt));
