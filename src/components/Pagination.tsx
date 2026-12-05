@@ -11,7 +11,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 function listHref(
   basePath: string,
   extraQuery: Record<string, string | undefined> | undefined,
-  cursors: string[],
+  cursors: string[] = [],
 ): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(extraQuery ?? {})) {
@@ -27,21 +27,34 @@ export function Pagination({
   currentPage,
   hasPrev,
   hasNext,
-  prevCursors,
-  nextCursors,
+  prevCursors = [],
+  nextCursors = [],
   extraQuery,
+  usePageParam = false,
 }: {
   basePath: string;
   currentPage: number;
   hasPrev: boolean;
   hasNext: boolean;
-  prevCursors: string[];
-  nextCursors: string[];
+  prevCursors?: string[];
+  nextCursors?: string[];
   /** Filters/search to keep on prev/next (e.g. status, dropoff, q). */
   extraQuery?: Record<string, string | undefined>;
+  /** Use `page=N` instead of the cursor stack (Supabase offset lists). */
+  usePageParam?: boolean;
 }) {
-  const prevHref = listHref(basePath, extraQuery, prevCursors);
-  const nextHref = listHref(basePath, extraQuery, nextCursors);
+  const prevHref = usePageParam
+    ? listHref(basePath, {
+        ...extraQuery,
+        page: currentPage > 2 ? String(currentPage - 1) : undefined,
+      })
+    : listHref(basePath, extraQuery, prevCursors);
+  const nextHref = usePageParam
+    ? listHref(basePath, {
+        ...extraQuery,
+        page: String(currentPage + 1),
+      })
+    : listHref(basePath, extraQuery, nextCursors);
 
   return (
     <div className="mt-4 flex items-center justify-between">

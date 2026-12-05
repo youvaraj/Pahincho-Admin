@@ -521,10 +521,10 @@ export async function getUserById(userId: string): Promise<UserRow | null> {
 
 /** Paginated, unfiltered browse of the users collection (see `getPage`). */
 export async function getUsersPage(
-  cursorId?: string,
-  limitN = 25,
+  query: { cursorId?: string; limit?: number } | string = {},
 ): Promise<PageResult<UserRow>> {
-  return getPage('users', 'createdAt', toUserRow, cursorId, limitN);
+  const opts = typeof query === 'string' ? { cursorId: query } : query;
+  return getPage('users', 'createdAt', toUserRow, opts.cursorId, opts.limit ?? 25);
 }
 
 export type ItemRow = {

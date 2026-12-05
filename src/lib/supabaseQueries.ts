@@ -5,6 +5,11 @@ import type { LocationFields } from "./geo";
 import { haversineMiles } from "./geo";
 import type { ItemListFilters } from "./itemFilters";
 import { getSupabaseAdmin } from "./supabaseAdmin";
+import {
+  sortUsers,
+  type UserSortDir,
+  type UserSortKey,
+} from "./userSort";
 
 export type PageResult<T> = { rows: T[]; nextCursor: string | null };
 
@@ -368,28 +373,126 @@ export async function getUserById(userId: string): Promise<UserRow | null> {
   return row ?? null;
 }
 
-export async function getUsersPage(
-  cursorId?: string,
-  limitN = 25,
-): Promise<PageResult<UserRow>> {
+export type UserListQuery = {
+  cursorId?: string;
+  page?: number;
+  limit?: number;
+  sort?: UserSortKey;
+  dir?: UserSortDir;
+};
+
+const MEMORY_SORTS = new Set<UserSortKey>([
+  "listed",
+  "borrowed",
+  "penalty",
+  "lastLogin",
+  "lastSeen",
+]);
+
+async function fetchRegisteredProfilesPage(
+  from: number,
+  to: number,
+  sort: UserSortKey,
+  dir: UserSortDir,
+): Promise<UserRow[]> {
   const sb = getSupabaseAdmin();
-  const before = await createdAtBeforeCursor(
-    "profiles",
-    "id",
-    cursorId,
-    "created_at",
-  );
-  let q = onlyRegisteredProfiles(sb.from("profiles").select("*"))
-    .order("created_at", { ascending: false })
-    .limit(limitN);
-  if (before) q = q.lt("created_at", before);
+  const ascending = dir === "asc";
+  let q = onlyRegisteredProfiles(sb.from("profiles").select("*"));
+  if (sort === "name") {
+    q = q
+      .order("first_name", { ascending, nullsFirst: false })
+      .order("last_name", { ascending, nullsFirst: false });
+  } else if (sort === "email") {
+    q = q.order("email", { ascending, nullsFirst: false });
+  } else if (sort === "status") {
+    q = q.order("account_status", { ascending, nullsFirst: false });
+  } else {
+    q = q.order("created_at", { ascending, nullsFirst: false });
+  }
+  q = q.order("id", { ascending: true }).range(from, to);
   const { data, error } = await q;
   if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => mapProfile(r as Record<string, unknown>));
+}
+
+async function fetchAllRegisteredProfiles(): Promise<UserRow[]> {
+  const sb = getSupabaseAdmin();
+  const rows: UserRow[] = [];
+  const pageSize = 1000;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await onlyRegisteredProfiles(
+      sb.from("profiles").select("*"),
+    ).range(from, from + pageSize - 1);
+    if (error) throw new Error(error.message);
+    const batch = data ?? [];
+    rows.push(
+      ...batch.map((r) => mapProfile(r as Record<string, unknown>)),
+    );
+    if (batch.length < pageSize) break;
+  }
+  return rows;
+}
+
+async function lastSignInMap(userIds: string[]): Promise<Map<string, string | null>> {
+  const wanted = new Set(userIds);
+  const map = new Map<string, string | null>();
+  if (wanted.size === 0) return map;
+
+  const sb = getSupabaseAdmin();
+  for (let page = 1; page <= 100; page++) {
+    const { data, error } = await sb.auth.admin.listUsers({
+      page,
+      perPage: 1000,
+    });
+    if (error) throw new Error(error.message);
+    const batch = data?.users ?? [];
+    for (const user of batch) {
+      if (!wanted.has(user.id)) continue;
+      map.set(user.id, iso(user.last_sign_in_at));
+    }
+    if (batch.length < 1000 || map.size === wanted.size) break;
+  }
+  for (const id of wanted) {
+    if (!map.has(id)) map.set(id, null);
+  }
+  return map;
+}
+
+export async function getUsersPage(
+  query: UserListQuery | string = {},
+): Promise<PageResult<UserRow>> {
+  const opts: UserListQuery =
+    typeof query === "string" ? { cursorId: query } : query;
+  const limitN = opts.limit ?? 25;
+  const page = Math.max(1, opts.page ?? 1);
+  const from = (page - 1) * limitN;
+  const to = from + limitN - 1;
+  const sort: UserSortKey = opts.sort ?? "joined";
+  const dir: UserSortDir = opts.dir ?? "desc";
+
+  if (MEMORY_SORTS.has(sort)) {
+    const all = await fetchAllRegisteredProfiles();
+    const lastById =
+      sort === "lastLogin" || sort === "lastSeen"
+        ? await lastSignInMap(all.map((row) => row.userId))
+        : null;
+    const withLogin = lastById
+      ? all.map((row) => ({
+          ...row,
+          lastSignInAt: lastById.get(row.userId) ?? null,
+        }))
+      : all;
+    const sorted = sortUsers(withLogin, sort, dir);
+    const slice = sorted.slice(from, to + 1);
+    const rows = lastById ? slice : await attachLastSignIn(slice);
+    const nextCursor = to + 1 < sorted.length ? "1" : null;
+    return { rows, nextCursor };
+  }
+
   const rows = await attachLastSignIn(
-    (data ?? []).map((r) => mapProfile(r as Record<string, unknown>)),
+    await fetchRegisteredProfilesPage(from, to, sort, dir),
   );
-  const nextCursor =
-    rows.length === limitN ? rows[rows.length - 1]?.userId ?? null : null;
+  const nextCursor = rows.length === limitN ? "1" : null;
   return { rows, nextCursor };
 }
 

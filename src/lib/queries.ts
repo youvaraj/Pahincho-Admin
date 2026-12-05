@@ -35,6 +35,15 @@ export type {
   GuestUserRow,
 } from "./supabaseQueries";
 
+export type { UserSortDir, UserSortKey } from "./userSort";
+export {
+  defaultUserSortDir,
+  nextUserSortDir,
+  parseUserSort,
+  parseUserSortDir,
+  sortUsers,
+} from "./userSort";
+
 export async function getUsersCount() {
   return useSupabaseData()
     ? supabase.getUsersCount()
