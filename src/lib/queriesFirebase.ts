@@ -1175,6 +1175,7 @@ export type GuestUserRow = {
   country: string | null;
   locationUpdatedAt: string | null;
   recentSearches: string[];
+  recentCategories: string[];
 };
 
 function isAnonymousAuthUser(user: {
@@ -1204,6 +1205,7 @@ export async function getGuestUsers(): Promise<GuestUserRow[]> {
         country: null,
         locationUpdatedAt: null,
         recentSearches: [],
+        recentCategories: [],
       });
     }
     pageToken = page.pageToken;

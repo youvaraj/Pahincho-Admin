@@ -1209,6 +1209,7 @@ export type GuestUserRow = {
   country: string | null;
   locationUpdatedAt: string | null;
   recentSearches: string[];
+  recentCategories: string[];
 };
 
 function isAnonymousAuthUser(user: {
@@ -1249,6 +1250,7 @@ export async function getGuestUsers(): Promise<GuestUserRow[]> {
         country: null,
         locationUpdatedAt: null,
         recentSearches: [],
+        recentCategories: [],
       });
     }
     if (batch.length < perPage) break;
@@ -1259,7 +1261,9 @@ export async function getGuestUsers(): Promise<GuestUserRow[]> {
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await sb
       .from("guest_sessions")
-      .select("user_id, city, state, country, recent_searches, last_seen_at")
+      .select(
+        "user_id, city, state, country, recent_searches, recent_categories, last_seen_at",
+      )
       .range(from, from + pageSize - 1);
     if (error) throw new Error(error.message);
     const batch = data ?? [];
@@ -1273,6 +1277,12 @@ export async function getGuestUsers(): Promise<GuestUserRow[]> {
       guest.locationUpdatedAt = iso(rec.last_seen_at);
       guest.recentSearches = Array.isArray(rec.recent_searches)
         ? rec.recent_searches.filter(
+            (item): item is string =>
+              typeof item === "string" && item.trim().length > 0,
+          )
+        : [];
+      guest.recentCategories = Array.isArray(rec.recent_categories)
+        ? rec.recent_categories.filter(
             (item): item is string =>
               typeof item === "string" && item.trim().length > 0,
           )

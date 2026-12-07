@@ -5,7 +5,27 @@ import { PageHeader } from "@/components/PageHeader";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const HEADERS = ["User id", "First opened", "Last opened", "Location", "Location updated", "Searches"];
+const HEADERS = [
+  "User id",
+  "First opened",
+  "Last opened",
+  "Location",
+  "Location updated",
+  "Searches",
+  "Categories / types",
+];
+
+/** type:giveaway → Giveaways; category:tools → tools */
+function formatCategoryLabel(raw: string): string {
+  if (raw.startsWith("type:")) {
+    const intent = raw.slice("type:".length);
+    if (intent === "giveaway") return "Giveaways";
+    if (intent === "lend") return "Lending";
+    return intent;
+  }
+  if (raw.startsWith("category:")) return raw.slice("category:".length);
+  return raw;
+}
 
 function formatWhen(value: string | null): string {
   if (!value) return "—";
@@ -28,7 +48,7 @@ export default async function GuestsPage() {
       <PageHeader
         title="Guest users"
         count={guests.length}
-        description={`Anonymous browse sessions. Location and searches appear once a guest allows location or uses search. ${withLocation.toLocaleString()} of ${guests.length.toLocaleString()} have a city.`}
+        description={`Anonymous browse sessions. Location, searches, and category/type filters appear once a guest browses. ${withLocation.toLocaleString()} of ${guests.length.toLocaleString()} have a city.`}
       />
       <Card className="overflow-x-auto">
         <table className="w-full text-left text-[13px]">
@@ -53,6 +73,11 @@ export default async function GuestsPage() {
                 <td className="px-4 py-2 text-ink-muted">{formatWhen(guest.locationUpdatedAt)}</td>
                 <td className="px-4 py-2">
                   {guest.recentSearches.length ? guest.recentSearches.join(", ") : "—"}
+                </td>
+                <td className="px-4 py-2">
+                  {guest.recentCategories.length
+                    ? guest.recentCategories.map(formatCategoryLabel).join(", ")
+                    : "—"}
                 </td>
               </tr>
             ))}
