@@ -7,6 +7,7 @@ import {
   Flag,
   Heart,
   LayoutDashboard,
+  MessageSquareText,
   Package,
   UserRound,
   Users,
@@ -21,6 +22,7 @@ const NAV_LINKS = [
   { href: "/wishlist", label: "Wishlist", icon: Heart },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/claims", label: "Claims", icon: Flag },
+  { href: "/feedback", label: "Customer Feedback", icon: MessageSquareText },
 ];
 
 export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {

@@ -143,3 +143,17 @@ export function wishlistPriorityTone(priority: string): Tone {
       return "neutral";
   }
 }
+
+/** In-app Contact us / support_messages status. */
+export function supportMessageTone(status: string): Tone {
+  switch (status) {
+    case "new":
+      return "warning";
+    case "read":
+      return "neutral";
+    case "closed":
+      return "good";
+    default:
+      return "neutral";
+  }
+}
