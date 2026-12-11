@@ -51,7 +51,15 @@ export type UserReportRow = {
   status: ReportStatus;
   reportsAgainst: number;
   blockActive: boolean;
+  reportedAccountStatus: string;
 };
+
+export const ACCOUNT_STATUSES = ["active", "suspended", "banned"] as const;
+export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
+
+export function isAccountStatus(value: unknown): value is AccountStatus {
+  return typeof value === "string" && (ACCOUNT_STATUSES as readonly string[]).includes(value);
+}
 
 export type BlockedUserRow = {
   blockerId: string;
@@ -104,7 +112,9 @@ function cleanSearch(value: string): string {
   return value.replace(/[%_,.()]/g, " ").trim();
 }
 
-function mapReport(row: Record<string, unknown>): Omit<UserReportRow, "reportsAgainst" | "blockActive"> {
+function mapReport(
+  row: Record<string, unknown>,
+): Omit<UserReportRow, "reportsAgainst" | "blockActive" | "reportedAccountStatus"> {
   return {
     id: String(row.id),
     createdAt: asIso(row.created_at),
@@ -140,6 +150,19 @@ async function profileMap(ids: string[]): Promise<Map<string, { name: string | n
       name: name || null,
       email: asText(row.email),
     });
+  }
+  return map;
+}
+
+async function accountStatusMap(ids: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids.filter(Boolean))];
+  const map = new Map<string, string>();
+  if (unique.length === 0) return map;
+  const sb = getSupabaseAdmin();
+  const { data, error } = await sb.from("profiles").select("id, account_status").in("id", unique);
+  if (error) throw new Error(error.message);
+  for (const row of data ?? []) {
+    map.set(String(row.id), typeof row.account_status === "string" ? row.account_status : "active");
   }
   return map;
 }
@@ -215,9 +238,11 @@ export async function listUserReports(filter: {
   const { data, error } = await q;
   if (error) throw new Error(error.message);
   const rows = ((data ?? []) as Record<string, unknown>[]).map(mapReport);
-  const [counts, active] = await Promise.all([
-    reportCounts(rows.map((row) => row.reportedId).filter((id): id is string => !!id)),
+  const reportedIds = rows.map((row) => row.reportedId).filter((id): id is string => !!id);
+  const [counts, active, statuses] = await Promise.all([
+    reportCounts(reportedIds),
     activeBlockKeys(rows.map((row) => ({ blockerId: row.reporterId, reportedId: row.reportedId }))),
+    accountStatusMap(reportedIds),
   ]);
 
   return rows.map((row) => ({
@@ -227,6 +252,7 @@ export async function listUserReports(filter: {
       !!row.reporterId &&
       !!row.reportedId &&
       active.has(`${row.reporterId}:${row.reportedId}`),
+    reportedAccountStatus: row.reportedId ? statuses.get(row.reportedId) ?? "active" : "active",
   }));
 }
 
@@ -241,6 +267,29 @@ export async function countUserReports(filter: {
   const { count, error } = await q;
   if (error) throw new Error(error.message);
   return count ?? 0;
+}
+
+export async function setReportedAccountStatus(
+  reportId: string,
+  status: AccountStatus,
+  adminEmail: string,
+): Promise<void> {
+  const sb = getSupabaseAdmin();
+  const { data, error } = await sb
+    .from("user_reports")
+    .select("reported_id")
+    .eq("id", reportId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  const reportedId = asId(data?.reported_id);
+  if (!reportedId) throw new Error("Report not found");
+
+  const { error: rpcError } = await sb.rpc("admin_set_account_status", {
+    p_user_id: reportedId,
+    p_status: status,
+    p_admin_email: adminEmail,
+  });
+  if (rpcError) throw new Error(rpcError.message);
 }
 
 export async function updateUserReportStatus(id: string, status: ReportStatus): Promise<void> {

@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/table";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { reportStatusTone } from "@/lib/statusTone";
+import { reportStatusTone, userTone } from "@/lib/statusTone";
+import { SafetyAccountActions } from "./SafetyAccountActions";
 import {
   BLOCK_EVENT_LABELS,
   REPORT_REASON_LABELS,
@@ -134,7 +135,7 @@ export default async function SafetyPage({
       <PageHeader
         title="Safety"
         count={count}
-        description="Chat reports and blocks. Review reports here. A personal block stays in place unless the person who blocked unblocks."
+        description="Chat reports and blocks. Review reports here. Suspend or ban acts on the reported account. A personal block stays in place unless the person who blocked unblocks."
       />
 
       <div className="mb-4 flex flex-wrap gap-1">
@@ -245,6 +246,7 @@ export default async function SafetyPage({
                 <TableHead>Against</TableHead>
                 <TableHead>Block</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Account</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -270,13 +272,28 @@ export default async function SafetyPage({
                     <StatusBadge tone={reportStatusTone(row.status)} label={REPORT_STATUS_LABELS[row.status]} />
                   </TableCell>
                   <TableCell>
+                    <div className="flex flex-col gap-2">
+                      <StatusBadge
+                        tone={userTone(row.reportedAccountStatus)}
+                        label={row.reportedAccountStatus}
+                      />
+                      {row.reportedId ? (
+                        <SafetyAccountActions
+                          reportId={row.id}
+                          accountStatus={row.reportedAccountStatus}
+                          email={row.reportedEmail}
+                        />
+                      ) : null}
+                    </div>
+                  </TableCell>
+                  <TableCell>
                     <ReportActions id={row.id} status={row.status} />
                   </TableCell>
                 </TableRow>
               ))}
               {reports.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={9} className="py-10 text-center text-ink-muted">
+                  <TableCell colSpan={10} className="py-10 text-center text-ink-muted">
                     No reports in this view.
                   </TableCell>
                 </TableRow>
