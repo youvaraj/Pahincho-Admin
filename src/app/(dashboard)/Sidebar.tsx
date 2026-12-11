@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   MessageSquareText,
   Package,
+  Shield,
   UserRound,
   Users,
 } from "lucide-react";
@@ -23,6 +24,7 @@ const NAV_LINKS = [
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/claims", label: "Claims", icon: Flag },
   { href: "/feedback", label: "Customer Feedback", icon: MessageSquareText },
+  { href: "/safety", label: "Safety", icon: Shield },
 ];
 
 export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {

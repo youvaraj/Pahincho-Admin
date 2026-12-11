@@ -11,6 +11,12 @@ import {
   type TransactionRowWithLocation,
 } from "@/lib/queries";
 import { listAdminClaimsForUser } from "@/lib/claims";
+import {
+  BLOCK_EVENT_LABELS,
+  REPORT_REASON_LABELS,
+  REPORT_STATUS_LABELS,
+  listSafetyForUser,
+} from "@/lib/chatSafety";
 import { CLAIM_STATUS_LABELS } from "@/lib/claimTypes";
 import {
   adminClaimTone,
@@ -18,6 +24,7 @@ import {
   isTransactionOverdue,
   itemTone,
   pointsTransactionTone,
+  reportStatusTone,
   transactionTone,
   userTone,
 } from "@/lib/statusTone";
@@ -130,7 +137,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
   const user = await getUserById(id);
   if (!user) notFound();
 
-  const [postedItems, incomingTx, outgoingTx, supportClaims, appDisputes, pointsHistory] =
+  const [postedItems, incomingTx, outgoingTx, supportClaims, appDisputes, pointsHistory, safety] =
     await Promise.all([
       getItemsForOwner(id),
       getTransactionsAsBorrower(id),
@@ -138,6 +145,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
       listAdminClaimsForUser(id),
       getClaimsForUser(id),
       getPointsTransactionsForUser(id),
+      listSafetyForUser(id),
     ]);
 
   const located = await enrichTransactionsWithLocations([...incomingTx, ...outgoingTx]);
@@ -381,6 +389,145 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
                   </td>
                   <td className="px-4 py-2 text-ink-muted">
                     {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Section>
+
+      <Section title={`Reports (${safety.reports.length})`}>
+        {safety.reports.length === 0 ? (
+          <p className="px-4 py-6 text-center text-sm text-ink-muted">No chat reports for this user.</p>
+        ) : (
+          <table className="w-full text-left text-[13px]">
+            <thead className="border-b border-border text-ink-secondary">
+              <tr>
+                <th className="px-4 py-2 font-medium">When</th>
+                <th className="px-4 py-2 font-medium">Reporter</th>
+                <th className="px-4 py-2 font-medium">Reported</th>
+                <th className="px-4 py-2 font-medium">Reason</th>
+                <th className="px-4 py-2 font-medium">Details</th>
+                <th className="px-4 py-2 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {safety.reports.map((row) => (
+                <tr key={row.id} className="border-b border-border last:border-0 hover:bg-page">
+                  <td className="px-4 py-2 text-ink-muted">
+                    {row.createdAt ? new Date(row.createdAt).toLocaleString() : "—"}
+                  </td>
+                  <td className="px-4 py-2">
+                    {row.reporterId ? (
+                      <Link href={`/users/${row.reporterId}`} className="text-accent hover:underline">
+                        {row.reporterName || row.reporterEmail || row.reporterId.slice(0, 8)}
+                      </Link>
+                    ) : (
+                      row.reporterName || "—"
+                    )}
+                  </td>
+                  <td className="px-4 py-2">
+                    {row.reportedId ? (
+                      <Link href={`/users/${row.reportedId}`} className="text-accent hover:underline">
+                        {row.reportedName || row.reportedEmail || row.reportedId.slice(0, 8)}
+                      </Link>
+                    ) : (
+                      row.reportedName || "—"
+                    )}
+                  </td>
+                  <td className="px-4 py-2">{REPORT_REASON_LABELS[row.reason]}</td>
+                  <td className="px-4 py-2 max-w-xs truncate" title={row.details ?? undefined}>
+                    {row.details || "—"}
+                  </td>
+                  <td className="px-4 py-2">
+                    <StatusBadge tone={reportStatusTone(row.status)} label={REPORT_STATUS_LABELS[row.status]} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Section>
+
+      <Section title={`Current blocks (${safety.blocks.length})`}>
+        {safety.blocks.length === 0 ? (
+          <p className="px-4 py-6 text-center text-sm text-ink-muted">No current blocks for this user.</p>
+        ) : (
+          <table className="w-full text-left text-[13px]">
+            <thead className="border-b border-border text-ink-secondary">
+              <tr>
+                <th className="px-4 py-2 font-medium">When</th>
+                <th className="px-4 py-2 font-medium">Blocked by</th>
+                <th className="px-4 py-2 font-medium">Blocked user</th>
+              </tr>
+            </thead>
+            <tbody>
+              {safety.blocks.map((row) => (
+                <tr key={`${row.blockerId}:${row.blockedId}`} className="border-b border-border last:border-0 hover:bg-page">
+                  <td className="px-4 py-2 text-ink-muted">
+                    {row.createdAt ? new Date(row.createdAt).toLocaleString() : "—"}
+                  </td>
+                  <td className="px-4 py-2">
+                    <Link href={`/users/${row.blockerId}`} className="text-accent hover:underline">
+                      {row.blockerName || row.blockerEmail || row.blockerId.slice(0, 8)}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-2">
+                    <Link href={`/users/${row.blockedId}`} className="text-accent hover:underline">
+                      {row.blockedName || row.blockedEmail || row.blockedId.slice(0, 8)}
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Section>
+
+      <Section title={`Block history (${safety.events.length})`}>
+        {safety.events.length === 0 ? (
+          <p className="px-4 py-6 text-center text-sm text-ink-muted">No block history for this user.</p>
+        ) : (
+          <table className="w-full text-left text-[13px]">
+            <thead className="border-b border-border text-ink-secondary">
+              <tr>
+                <th className="px-4 py-2 font-medium">When</th>
+                <th className="px-4 py-2 font-medium">Action</th>
+                <th className="px-4 py-2 font-medium">By</th>
+                <th className="px-4 py-2 font-medium">User</th>
+                <th className="px-4 py-2 font-medium">Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {safety.events.map((row) => (
+                <tr key={row.id} className="border-b border-border last:border-0 hover:bg-page">
+                  <td className="px-4 py-2 text-ink-muted">
+                    {row.createdAt ? new Date(row.createdAt).toLocaleString() : "—"}
+                  </td>
+                  <td className="px-4 py-2">{BLOCK_EVENT_LABELS[row.action]}</td>
+                  <td className="px-4 py-2">
+                    {row.blockerId ? (
+                      <Link href={`/users/${row.blockerId}`} className="text-accent hover:underline">
+                        {row.blockerName || row.blockerEmail || row.blockerId.slice(0, 8)}
+                      </Link>
+                    ) : (
+                      row.blockerName || "—"
+                    )}
+                  </td>
+                  <td className="px-4 py-2">
+                    {row.blockedId ? (
+                      <Link href={`/users/${row.blockedId}`} className="text-accent hover:underline">
+                        {row.blockedName || row.blockedEmail || row.blockedId.slice(0, 8)}
+                      </Link>
+                    ) : (
+                      row.blockedName || "—"
+                    )}
+                  </td>
+                  <td className="px-4 py-2">
+                    {row.reason && row.reason in REPORT_REASON_LABELS
+                      ? REPORT_REASON_LABELS[row.reason as keyof typeof REPORT_REASON_LABELS]
+                      : row.details || "—"}
                   </td>
                 </tr>
               ))}
