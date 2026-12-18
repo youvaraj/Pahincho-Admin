@@ -6,6 +6,7 @@ import {
   isSupportMessageStatus,
   updateSupportMessageStatus,
 } from "@/lib/supportMessages";
+import { updateWebsiteFeedbackStatus } from "@/lib/websiteFeedback";
 
 export async function setSupportMessageStatusAction(formData: FormData): Promise<void> {
   await requireAdmin();
@@ -13,6 +14,10 @@ export async function setSupportMessageStatusAction(formData: FormData): Promise
   const statusRaw = formData.get("status");
   if (!id || !isSupportMessageStatus(statusRaw)) return;
 
-  await updateSupportMessageStatus(id, statusRaw);
+  if (formData.get("source") === "website") {
+    await updateWebsiteFeedbackStatus(id, statusRaw);
+  } else {
+    await updateSupportMessageStatus(id, statusRaw);
+  }
   revalidatePath("/feedback");
 }

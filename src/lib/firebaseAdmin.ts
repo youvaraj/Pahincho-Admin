@@ -13,16 +13,12 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 // module doesn't throw when FIREBASE_* env vars aren't set — e.g. during
 // `next build`, which imports every route module to collect page data.
 let app: App | undefined;
+let webApp: App | undefined;
 
-function getAdminApp(): App {
-  if (app) return app;
+const DEFAULT_APP_NAME = "[DEFAULT]";
+const WEB_APP_NAME = "pahincho-web";
 
-  const existing = getApps();
-  if (existing.length > 0) {
-    app = existing[0];
-    return app;
-  }
-
+function serviceAccount() {
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
   const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
@@ -32,9 +28,41 @@ function getAdminApp(): App {
       "Missing Firebase Admin credentials. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY."
     );
   }
+  return { projectId, clientEmail, privateKey };
+}
 
-  app = initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) });
+function getAdminApp(): App {
+  if (app) return app;
+
+  const existing = getApps().find((a) => a.name === DEFAULT_APP_NAME);
+  if (existing) {
+    app = existing;
+    return app;
+  }
+
+  app = initializeApp({ credential: cert(serviceAccount()) });
   return app;
+}
+
+// The marketing site (website feedback) lives in a separate Firebase project.
+// Same service account; it holds roles/datastore.user on that project.
+function getWebApp(): App {
+  if (webApp) return webApp;
+
+  const existing = getApps().find((a) => a.name === WEB_APP_NAME);
+  if (existing) {
+    webApp = existing;
+    return webApp;
+  }
+
+  webApp = initializeApp(
+    {
+      credential: cert(serviceAccount()),
+      projectId: process.env.WEB_FIREBASE_PROJECT_ID || "pahincho-web",
+    },
+    WEB_APP_NAME,
+  );
+  return webApp;
 }
 
 let authInstance: Auth | undefined;
@@ -48,4 +76,11 @@ export function getAdminAuth(): Auth {
 export function getAdminDb(): Firestore {
   if (!dbInstance) dbInstance = getFirestore(getAdminApp());
   return dbInstance;
+}
+
+let webDbInstance: Firestore | undefined;
+
+export function getWebDb(): Firestore {
+  if (!webDbInstance) webDbInstance = getFirestore(getWebApp());
+  return webDbInstance;
 }

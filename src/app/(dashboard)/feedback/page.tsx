@@ -23,15 +23,23 @@ import {
   isSupportMessageStatus,
   isSupportMessageType,
   listSupportMessages,
+  type SupportMessageRow,
   type SupportMessageStatus,
   type SupportMessageType,
 } from "@/lib/supportMessages";
+import { listWebsiteFeedback } from "@/lib/websiteFeedback";
 import { setSupportMessageStatusAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 type SortDir = "asc" | "desc";
+type FeedbackSource = "app" | "website";
+
+const SOURCE_FILTERS: { value: FeedbackSource; label: string }[] = [
+  { value: "app", label: "In-app" },
+  { value: "website", label: "Website" },
+];
 
 const STATUS_FILTERS: { value: SupportMessageStatus | "all"; label: string }[] = [
   { value: "new", label: "New" },
@@ -49,12 +57,14 @@ const TYPE_FILTERS: { value: SupportMessageType | "all"; label: string }[] = [
 ];
 
 function feedbackHref(input: {
+  source?: FeedbackSource;
   status?: SupportMessageStatus | "all";
   type?: SupportMessageType | "all";
   q?: string;
   sort?: SortDir;
 }): string {
   const params = new URLSearchParams();
+  if (input.source === "website") params.set("source", "website");
   // Default inbox view is "new" — only encode non-default status.
   if (input.status === "all") params.set("status", "all");
   else if (input.status && input.status !== "new") params.set("status", input.status);
@@ -68,9 +78,11 @@ function feedbackHref(input: {
 function StatusActions({
   id,
   status,
+  source,
 }: {
   id: string;
   status: SupportMessageStatus;
+  source: FeedbackSource;
 }) {
   const next =
     status === "new"
@@ -85,6 +97,7 @@ function StatusActions({
         <form key={value} action={setSupportMessageStatusAction}>
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="status" value={value} />
+          <input type="hidden" name="source" value={source} />
           <button
             type="submit"
             className={cn(
@@ -104,6 +117,7 @@ export default async function FeedbackPage({
   searchParams,
 }: {
   searchParams: Promise<{
+    source?: string;
     status?: string;
     type?: string;
     q?: string;
@@ -111,12 +125,14 @@ export default async function FeedbackPage({
   }>;
 }) {
   const {
+    source: sourceParam,
     status: statusParam,
     type: typeParam,
     q = "",
     sort: sortParam,
   } = await searchParams;
 
+  const source: FeedbackSource = sourceParam === "website" ? "website" : "app";
   const status: SupportMessageStatus | "all" =
     statusParam === "all"
       ? "all"
@@ -128,10 +144,29 @@ export default async function FeedbackPage({
     : "all";
   const sortDir: SortDir = sortParam === "asc" ? "asc" : "desc";
 
-  const [rows, total] = await Promise.all([
-    listSupportMessages({ status, type, q, ascending: sortDir === "asc" }),
-    countSupportMessages({ status, type }),
-  ]);
+  let rows: SupportMessageRow[];
+  let total: number;
+  if (source === "website") {
+    const result = await listWebsiteFeedback({
+      status,
+      q,
+      ascending: sortDir === "asc",
+    });
+    rows = result.rows.map((row) => ({
+      ...row,
+      userId: null,
+      type: "general",
+      appVersion: null,
+      build: null,
+      platform: "Website",
+    }));
+    total = result.total;
+  } else {
+    [rows, total] = await Promise.all([
+      listSupportMessages({ status, type, q, ascending: sortDir === "asc" }),
+      countSupportMessages({ status, type }),
+    ]);
+  }
 
   const nextSort: SortDir = sortDir === "desc" ? "asc" : "desc";
 
@@ -140,8 +175,31 @@ export default async function FeedbackPage({
       <PageHeader
         title="Customer Feedback"
         count={total}
-        description="Messages from in-app Contact us. Default view shows new items first."
+        description={
+          source === "website"
+            ? "Messages from the Feedback button on pahincho.com. Default view shows new items first."
+            : "Messages from in-app Contact us. Default view shows new items first."
+        }
       />
+
+      <div className="mb-4 flex flex-wrap gap-1">
+        {SOURCE_FILTERS.map((f) => {
+          const active = f.value === source;
+          return (
+            <Link
+              key={f.value}
+              href={feedbackHref({ source: f.value, status, sort: sortDir })}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                active
+                  ? "bg-accent-soft text-accent"
+                  : "text-ink-secondary hover:bg-page hover:text-ink-primary"
+              }`}
+            >
+              {f.label}
+            </Link>
+          );
+        })}
+      </div>
 
       <div className="mb-4 flex flex-wrap gap-1">
         {STATUS_FILTERS.map((f) => {
@@ -149,7 +207,7 @@ export default async function FeedbackPage({
           return (
             <Link
               key={f.value}
-              href={feedbackHref({ status: f.value, type, q, sort: sortDir })}
+              href={feedbackHref({ source, status: f.value, type, q, sort: sortDir })}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 active
                   ? "bg-accent-soft text-accent"
@@ -162,32 +220,39 @@ export default async function FeedbackPage({
         })}
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-1">
-        {TYPE_FILTERS.map((f) => {
-          const active = f.value === type;
-          return (
-            <Link
-              key={f.value}
-              href={feedbackHref({ status, type: f.value, q, sort: sortDir })}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                active
-                  ? "bg-accent-soft text-accent"
-                  : "text-ink-secondary hover:bg-page hover:text-ink-primary"
-              }`}
-            >
-              {f.label}
-            </Link>
-          );
-        })}
-      </div>
+      {source === "app" && (
+        <div className="mb-4 flex flex-wrap gap-1">
+          {TYPE_FILTERS.map((f) => {
+            const active = f.value === type;
+            return (
+              <Link
+                key={f.value}
+                href={feedbackHref({ source, status, type: f.value, q, sort: sortDir })}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-accent-soft text-accent"
+                    : "text-ink-secondary hover:bg-page hover:text-ink-primary"
+                }`}
+              >
+                {f.label}
+              </Link>
+            );
+          })}
+        </div>
+      )}
 
       <div className="mb-5">
         <SearchInput
           initialValue={q}
-          placeholder="Search email, name, user id, or message…"
+          placeholder={
+            source === "website"
+              ? "Search email, name, or message…"
+              : "Search email, name, user id, or message…"
+          }
           extraParams={{
+            source: source === "website" ? "website" : undefined,
             status: status === "new" ? undefined : status,
-            type: type !== "all" ? type : undefined,
+            type: source === "app" && type !== "all" ? type : undefined,
             sort: sortDir === "asc" ? "asc" : undefined,
           }}
         />
@@ -200,6 +265,7 @@ export default async function FeedbackPage({
               <TableHead>
                 <Link
                   href={feedbackHref({
+                    source,
                     status,
                     type,
                     q,
@@ -232,7 +298,9 @@ export default async function FeedbackPage({
                     ? new Date(row.createdAt).toLocaleString()
                     : "—"}
                 </TableCell>
-                <TableCell>{SUPPORT_TYPE_LABELS[row.type]}</TableCell>
+                <TableCell>
+                  {source === "website" ? "Website" : SUPPORT_TYPE_LABELS[row.type]}
+                </TableCell>
                 <TableCell className="font-medium">
                   {row.displayName ?? "—"}
                 </TableCell>
@@ -271,7 +339,7 @@ export default async function FeedbackPage({
                   />
                 </TableCell>
                 <TableCell>
-                  <StatusActions id={row.id} status={row.status} />
+                  <StatusActions id={row.id} status={row.status} source={source} />
                 </TableCell>
               </TableRow>
             ))}
