@@ -87,3 +87,7 @@ That's the only change needed there — no edits to its React code.
 Query helpers live in `src/lib/queries.ts` (KPIs, user/item search, claims feed).
 Add new collections/fields there rather than querying Firestore directly from pages,
 so the admin-only Firestore access stays in one reviewable place.
+
+## Architecture & operations docs
+
+The system design, vendor register, data inventory, runbooks, and decision records for all Pahincho systems (app, website, admin) live in the app repo: [`youvaraj/Pahincho` → `docs/`](https://github.com/youvaraj/Pahincho/tree/feat/supabase-migration/docs). This system is described in `docs/design/10-web-and-admin.md`. Update it when this repo's architecture, auth, data access, or deploy process changes.
