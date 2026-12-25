@@ -1113,6 +1113,13 @@ export type WishlistRow = {
   priority: string;
   status: string;
   createdAt: string | null;
+  matchedItemId: string | null;
+  matchedItemTitle: string | null;
+  matchedAt: string | null;
+  notifiedItemIds: string[];
+  notifiedAt: string | null;
+  notificationSent: boolean;
+  notificationRead: boolean | null;
 };
 
 export type WishlistRowWithUser = WishlistRow & {
@@ -1147,6 +1154,13 @@ export async function getWishlistPage(
 
   const rows: WishlistRow[] = (data ?? []).map((row) => {
     const source = asRecord(row.source);
+    const notifiedItemIds = Array.isArray(row.notified_item_ids)
+      ? row.notified_item_ids.filter(
+          (id: unknown): id is string =>
+            typeof id === "string" && id.trim().length > 0,
+        )
+      : [];
+    const matchedItemId = readTrimmedString(row.matched_item_id);
     return {
       wishlistId: String(row.id),
       userId: String(row.user_id ?? ""),
@@ -1155,6 +1169,14 @@ export async function getWishlistPage(
       priority: readTrimmedString(source.priority) ?? "medium",
       status: String(row.status ?? "active"),
       createdAt: iso(row.created_at),
+      matchedItemId,
+      matchedItemTitle: readTrimmedString(row.matched_item_title),
+      matchedAt: iso(row.matched_at),
+      notifiedItemIds,
+      notifiedAt: null,
+      notificationSent:
+        !!matchedItemId && notifiedItemIds.includes(matchedItemId),
+      notificationRead: null,
     };
   });
   const nextCursor =
@@ -1187,13 +1209,93 @@ export async function enrichWishlistWithUsers(
     }
   }
 
-  return rows.map((row) => {
+  const withUsers = rows.map((row) => {
     const user = userById.get(row.userId);
     return {
       ...row,
       userFirstName: user?.firstName ?? "",
       userLastName: user?.lastName ?? "",
       userEmail: user?.email ?? "",
+    };
+  });
+
+  return attachWishlistNotifications(withUsers);
+}
+
+function notificationWishlistId(source: unknown): string | null {
+  const root = asRecord(source);
+  const data = asRecord(root.data);
+  const nav = asRecord(root.navigationData);
+  return (
+    readTrimmedString(data.wishlistId) ??
+    readTrimmedString(nav.wishlistId) ??
+    null
+  );
+}
+
+async function attachWishlistNotifications(
+  rows: WishlistRowWithUser[],
+): Promise<WishlistRowWithUser[]> {
+  if (rows.length === 0) return rows;
+  const sb = getSupabaseAdmin();
+  const wishIds = rows.map((r) => r.wishlistId);
+  const userIds = [...new Set(rows.map((r) => r.userId).filter(Boolean))];
+
+  const [claimsRes, notesRes] = await Promise.all([
+    sb
+      .from("wishlist_match_claims")
+      .select("wishlist_id, item_id, notified_at")
+      .in("wishlist_id", wishIds),
+    userIds.length > 0
+      ? sb
+          .from("notifications")
+          .select("user_id, is_read, created_at, source")
+          .eq("type", "wishlist_match")
+          .in("user_id", userIds)
+          .order("created_at", { ascending: false })
+          .limit(500)
+      : Promise.resolve({ data: [] as Record<string, unknown>[], error: null }),
+  ]);
+  if (claimsRes.error) throw new Error(claimsRes.error.message);
+  if (notesRes.error) throw new Error(notesRes.error.message);
+
+  const claimAt = new Map<string, string>();
+  for (const claim of claimsRes.data ?? []) {
+    const rec = asRecord(claim);
+    const wishId = String(rec.wishlist_id ?? "");
+    const at = iso(rec.notified_at);
+    if (!wishId || !at) continue;
+    const prev = claimAt.get(wishId);
+    if (!prev || at > prev) claimAt.set(wishId, at);
+  }
+
+  const noteByWish = new Map<
+    string,
+    { at: string | null; read: boolean }
+  >();
+  for (const note of notesRes.data ?? []) {
+    const rec = asRecord(note);
+    const wishId = notificationWishlistId(rec.source);
+    if (!wishId || noteByWish.has(wishId)) continue;
+    noteByWish.set(wishId, {
+      at: iso(rec.created_at),
+      read: rec.is_read === true,
+    });
+  }
+
+  return rows.map((row) => {
+    const note = noteByWish.get(row.wishlistId);
+    const claimedAt = claimAt.get(row.wishlistId) ?? null;
+    const sent =
+      !!note ||
+      (row.matchedItemId
+        ? row.notifiedItemIds.includes(row.matchedItemId)
+        : row.notifiedItemIds.length > 0);
+    return {
+      ...row,
+      notifiedAt: note?.at ?? claimedAt ?? row.matchedAt,
+      notificationSent: sent,
+      notificationRead: note ? note.read : null,
     };
   });
 }

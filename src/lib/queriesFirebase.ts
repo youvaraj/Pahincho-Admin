@@ -1102,6 +1102,13 @@ export type WishlistRow = {
   priority: string;
   status: string;
   createdAt: string | null;
+  matchedItemId: string | null;
+  matchedItemTitle: string | null;
+  matchedAt: string | null;
+  notifiedItemIds: string[];
+  notifiedAt: string | null;
+  notificationSent: boolean;
+  notificationRead: boolean | null;
 };
 
 export type WishlistRowWithUser = WishlistRow & {
@@ -1112,6 +1119,13 @@ export type WishlistRowWithUser = WishlistRow & {
 
 function toWishlistRow(doc: QueryDocumentSnapshot<DocumentData>): WishlistRow {
   const d = doc.data();
+  const notifiedItemIds = Array.isArray(d.notifiedItemIds)
+    ? d.notifiedItemIds.filter((id: unknown): id is string => typeof id === 'string')
+    : [];
+  const matchedItemId =
+    typeof d.matchedItemId === 'string' && d.matchedItemId.trim()
+      ? d.matchedItemId
+      : null;
   return {
     wishlistId: doc.id,
     userId: d.userId ?? '',
@@ -1120,6 +1134,16 @@ function toWishlistRow(doc: QueryDocumentSnapshot<DocumentData>): WishlistRow {
     priority: d.priority ?? 'medium',
     status: d.status ?? 'active',
     createdAt: toIso(d.createdAt),
+    matchedItemId,
+    matchedItemTitle:
+      typeof d.matchedItemTitle === 'string' ? d.matchedItemTitle : null,
+    matchedAt: toIso(d.matchedAt),
+    notifiedItemIds,
+    notifiedAt: toIso(d.lastNotified) ?? toIso(d.matchedAt),
+    notificationSent: matchedItemId
+      ? notifiedItemIds.includes(matchedItemId)
+      : notifiedItemIds.length > 0,
+    notificationRead: null,
   };
 }
 

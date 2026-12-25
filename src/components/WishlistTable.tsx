@@ -8,6 +8,7 @@ import {
   type DeleteWishlistState,
 } from "@/app/(dashboard)/wishlist/actions";
 import type { WishlistRowWithUser } from "@/lib/queries";
+import { formatTimeAgo } from "@/lib/formatTime";
 import { wishlistPriorityTone, wishlistStatusTone } from "@/lib/statusTone";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/Card";
@@ -105,6 +106,8 @@ export function WishlistTable({ rows }: { rows: WishlistRowWithUser[] }) {
               <th className="px-4 py-2 font-medium">User</th>
               <th className="px-4 py-2 font-medium">Priority</th>
               <th className="px-4 py-2 font-medium">Status</th>
+              <th className="px-4 py-2 font-medium">Match</th>
+              <th className="px-4 py-2 font-medium">Notified</th>
               <th className="px-4 py-2 font-medium">Posted</th>
             </tr>
           </thead>
@@ -153,6 +156,44 @@ export function WishlistTable({ rows }: { rows: WishlistRowWithUser[] }) {
                 <td className="px-4 py-2">
                   <StatusBadge tone={wishlistStatusTone(w.status)} label={w.status} />
                 </td>
+                <td className="px-4 py-2">
+                  {w.matchedItemId ? (
+                    <>
+                      <Link
+                        href={`/items/${w.matchedItemId}`}
+                        className="font-medium text-accent hover:underline"
+                      >
+                        {w.matchedItemTitle || "Matched item"}
+                      </Link>
+                      {w.matchedAt ? (
+                        <p className="mt-0.5 text-xs text-ink-muted">
+                          {formatTimeAgo(w.matchedAt)}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <span className="text-ink-muted">—</span>
+                  )}
+                </td>
+                <td className="px-4 py-2">
+                  {w.notificationSent ? (
+                    <>
+                      <p className="font-medium text-ink-primary">Yes</p>
+                      {w.notifiedAt ? (
+                        <p className="mt-0.5 text-xs text-ink-muted">
+                          {formatTimeAgo(w.notifiedAt)}
+                          {w.notificationRead === true
+                            ? " · read"
+                            : w.notificationRead === false
+                              ? " · unread"
+                              : ""}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <span className="text-ink-muted">No</span>
+                  )}
+                </td>
                 <td className="px-4 py-2 text-ink-muted">
                   {w.createdAt ? new Date(w.createdAt).toLocaleDateString() : "—"}
                 </td>
@@ -160,7 +201,7 @@ export function WishlistTable({ rows }: { rows: WishlistRowWithUser[] }) {
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-ink-muted">
+                <td colSpan={8} className="px-4 py-6 text-center text-ink-muted">
                   No wishlist entries yet.
                 </td>
               </tr>

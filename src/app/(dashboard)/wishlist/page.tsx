@@ -24,7 +24,7 @@ async function WishlistContent({ cursors }: { cursors: string[] }) {
       <PageHeader
         title="Wishlist"
         count={total}
-        description="Items neighbors are watching for."
+        description="Status found or fulfilled means a listing matched. Notified is the inbox alert for that match."
       />
       <WishlistTable rows={rows} />
       <Pagination
@@ -50,7 +50,7 @@ export default async function WishlistPage({
   return (
     <div className="w-full">
       <p className="mb-6 text-sm text-ink-secondary">
-        What neighbors are looking for — newest first. Click a user to open their profile.
+        What neighbors are looking for — newest first. Match and Notified show whether a listing was found and the user got an inbox alert.
       </p>
       <Suspense key={cursorsParam} fallback={<Spinner />}>
         <WishlistContent cursors={cursors} />
